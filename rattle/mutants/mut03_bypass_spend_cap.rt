@@ -403,6 +403,100 @@ pub extern "C" fn auto_batch_priority_rank(
     if best_idx <= 256 { best_idx } else { 256 }
 }
 
+
+#[total]
+#[unsafe(no_mangle)]
+pub extern "C" fn auto_check_web_egress(
+    is_https: u64,
+    is_get_only: u64,
+    is_public_ip: u64,
+    is_allowlisted_host: u64,
+    has_auth_or_cookie: u64,
+    resp_bytes: u64,
+    max_bytes: u64,
+    reqs_used: u64,
+    req_cap: u64
+) -> u64
+    ensures deny_non_https { is_https ≡ 0 → result ≡ 0 }
+    ensures deny_non_get { is_get_only ≡ 0 → result ≡ 0 }
+    ensures deny_ssrf_private_ip { is_public_ip ≡ 0 → result ≡ 0 }
+    ensures deny_unlisted_host { is_allowlisted_host ≡ 0 → result ≡ 0 }
+    ensures deny_auth_or_cookie { 1 ≤ has_auth_or_cookie → result ≡ 0 }
+    ensures deny_oversize { max_bytes < resp_bytes → result ≡ 0 }
+    ensures deny_quota { req_cap ≤ reqs_used → result ≡ 0 }
+    ensures allow_clean_web {
+        is_https ≡ 1 × is_get_only ≡ 1 × is_public_ip ≡ 1 × is_allowlisted_host ≡ 1
+        × has_auth_or_cookie ≡ 0 × resp_bytes ≤ max_bytes × max_bytes ≤ 65536
+        × reqs_used < req_cap × req_cap ≤ 50 → result ≡ 1
+    }
+    ensures boolean_out { result ≤ 1 }
+{
+    if is_https != 1 || is_get_only != 1 || is_public_ip != 1 || is_allowlisted_host != 1 {
+        0
+    } else if has_auth_or_cookie >= 1 || max_bytes > 65536 || resp_bytes > max_bytes || req_cap > 50 || reqs_used >= req_cap {
+        0
+    } else {
+        1
+    }
+}
+
+#[total]
+#[unsafe(no_mangle)]
+pub extern "C" fn auto_check_vm_sandbox_policy(
+    net_isolated: u64,
+    pid_mnt_isolated: u64,
+    nonroot_uid: u64,
+    rlimits_set: u64,
+    zero_host_creds: u64,
+    cpu_sec: u64,
+    max_cpu_sec: u64
+) -> u64
+    ensures deny_no_net_iso { net_isolated ≡ 0 → result ≡ 0 }
+    ensures deny_no_ns_iso { pid_mnt_isolated ≡ 0 → result ≡ 0 }
+    ensures deny_root_uid { nonroot_uid ≡ 0 → result ≡ 0 }
+    ensures deny_no_rlimits { rlimits_set ≡ 0 → result ≡ 0 }
+    ensures deny_host_creds { zero_host_creds ≡ 0 → result ≡ 0 }
+    ensures deny_cpu_over { max_cpu_sec < cpu_sec → result ≡ 0 }
+    ensures allow_clean_vm {
+        net_isolated ≡ 1 × pid_mnt_isolated ≡ 1 × nonroot_uid ≡ 1 × rlimits_set ≡ 1
+        × zero_host_creds ≡ 1 × cpu_sec ≤ max_cpu_sec × max_cpu_sec ≤ 30 → result ≡ 1
+    }
+    ensures boolean_out { result ≤ 1 }
+{
+    if net_isolated != 1 || pid_mnt_isolated != 1 || nonroot_uid != 1 || rlimits_set != 1 || zero_host_creds != 1 {
+        0
+    } else if max_cpu_sec > 30 || cpu_sec > max_cpu_sec {
+        0
+    } else {
+        1
+    }
+}
+
+#[total]
+#[unsafe(no_mangle)]
+pub extern "C" fn auto_check_exploration_budget(
+    web_used: u64,
+    web_cap: u64,
+    synth_used: u64,
+    synth_cap: u64,
+    spend_cents: u64,
+    spend_cap_cents: u64
+) -> u64
+    ensures deny_web_cap { web_cap ≤ web_used → result ≡ 0 }
+    ensures deny_synth_cap { synth_cap ≤ synth_used → result ≡ 0 }
+    ensures deny_spend_over { spend_cap_cents < spend_cents → result ≡ 0 }
+    ensures allow_within_budget {
+        web_used < web_cap × synth_used < synth_cap × spend_cents ≤ spend_cap_cents → result ≡ 1
+    }
+    ensures boolean_out { result ≤ 1 }
+{
+    if web_used >= web_cap || synth_used >= synth_cap || spend_cents > spend_cap_cents {
+        0
+    } else {
+        1
+    }
+}
+
 pub fn main() -> u8 {
     let a_pause = auto_decide_tick(1, 1, 1, 1, 0, 1, 0, 0, 0, 0, 0, 100);
     let a_steer = auto_decide_tick(0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 100);

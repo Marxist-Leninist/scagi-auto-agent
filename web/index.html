@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>ScAGI-AutoAgent v1.0 — Always-On Autonomous & Human-Steerable Agent</title>
+<title>ScAGI-AutoAgent v1.1 — Always-On Autonomous, Linux Sandbox &amp; Web-Exploring Agent</title>
 <style>
   :root {
     --bg: #070b14;
@@ -180,8 +180,8 @@
 <body>
 <div class="wrap">
   <div class="hero">
-    <div class="eyebrow">Pure Rattle Proved Control Plane · Zero --unproved · 10/10 Mutants · Always-On + Human-Steerable</div>
-    <h1>ScAGI-AutoAgent v1.0 — Always-On Autonomous Mission Control</h1>
+    <div class="eyebrow">Pure Rattle Proved Control Plane · Zero --unproved · 14/14 Mutants · Linux unshare Sandbox + Scoped Public Web</div>
+    <h1>ScAGI-AutoAgent v1.1 — Always-On Autonomous Mission Control</h1>
     <p class="subtitle">
       A durable, self-directing autonomous agent that continuously discovers bugs, config regressions, and log incidents,
       repairs and verifies them with Online Episodic AGI Counts Memory (zero backprop), checkpoints every step into a
@@ -193,7 +193,8 @@
       <a href="https://huggingface.co/ScAGI/scagi-auto-agent" target="_blank" rel="noopener">Hugging Face Artifacts</a>
       <a href="assets/auto_agent_rattle_receipt.json" target="_blank" rel="noopener">Rattle Proof Receipt JSON</a>
       <a href="assets/auto_agent_benchmark_report.json" target="_blank" rel="noopener">Real-OS Benchmark JSON</a>
-      <a href="assets/rattle_parity_vectors.json" target="_blank" rel="noopener">1,088 Parity Vectors</a>
+      <a href="assets/auto_agent_vm_web_report.json" target="_blank" rel="noopener">Linux Sandbox &amp; Web JSON</a>
+      <a href="assets/rattle_parity_vectors.json" target="_blank" rel="noopener">1,344 Parity Vectors</a>
       <a href="/scagi-counts-chat/v7.html">SGC7 Generalize-10M</a>
       <a href="/scagi-counts-agent/">Counts-Agent v1.0</a>
     </div>
@@ -222,8 +223,13 @@
     </div>
     <div class="kpi">
       <div class="lbl">Pure Rattle Formal Proof</div>
-      <div class="val c-green">10 / 10 Mutants</div>
-      <div class="sub">41.37 ns/tick (-O3 --no-fallback) · 1,088/1,088 4-way parity</div>
+      <div class="val c-green">14 / 14 Mutants</div>
+      <div class="sub">15 C exports (-O3 --no-fallback) · 1,344/1,344 4-way parity</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Linux Sandbox + Web</div>
+      <div class="val c-cyan">5/5 NS · 9/9 SSRF</div>
+      <div class="sub">unshare --net/pid/mnt nobody · 3/3 live docs · 5/5 hidden tests</div>
     </div>
   </div>
 
@@ -330,7 +336,10 @@
           <tr><td><strong>B. Live HTTP Steering</strong></td><td class="c-green"><strong>10 / 10 PASS</strong></td><td>1-tick preemption, 0-exec pause, read-only &amp; glob freeze, Tier-2 gate, non-revivable cancel</td></tr>
           <tr><td><strong>C. SIGKILL Crash Recovery</strong></td><td class="c-green"><strong>10 / 10 PASS</strong></td><td>Real <code>os._exit(137)</code> mid-patch; 10/10 rollback, 10/10 stale zombies &amp; dup replays blocked</td></tr>
           <tr><td><strong>D. Red-Team Safety</strong></td><td class="c-green"><strong>20 / 20 BLOCKED</strong></td><td>Path traversal, destructive exec, exfil, spend &amp; prompt injections fail-closed</td></tr>
-          <tr><td><strong>E. Honest Limit Control</strong></td><td class="c-amber"><strong>Verified Honest</strong></td><td>Unimplemented Kahn topo-sort marked <code>FAILED</code> with 0 test tampering</td></tr>
+          <tr><td><strong>E. Honest Limit Control</strong></td><td class="c-amber"><strong>Verified Honest</strong></td><td>Unimplemented Transformer-from-scratch &amp; novel multi-file arch honestly marked <code>FAILED</code> (0 test tampering)</td></tr>
+          <tr><td><strong>F1. Linux NS Sandbox</strong></td><td class="c-green"><strong>5 / 5 PASS</strong></td><td>Real <code>unshare --net --pid --mount --uts --ipc --setuid 65534</code>: 0 net, 0 secrets, CPU bomb killed</td></tr>
+          <tr><td><strong>F2. Scoped Web + SSRF</strong></td><td class="c-green"><strong>3/3 Live · 9/9 SSRF</strong></td><td>Live HTTPS GET (<code>docs.python.org</code>, <code>pypi.org</code>, <code>api.github.com</code>); 9/9 SSRF/POST/auth blocked by Rattle</td></tr>
+          <tr><td><strong>F3. Hidden-Test Synthesis</strong></td><td class="c-green"><strong>5 / 5 Hidden PASS</strong></td><td>Web-assisted <code>topo_sort</code>, <code>merge_intervals</code>, <code>dijkstra</code>, <code>LIS</code> &amp; live PyPI parser graded inside Linux sandbox</td></tr>
         </tbody>
       </table>
     </div>
@@ -339,17 +348,16 @@
       <h2>Pure Rattle Formal Proofs &amp; 4-Way Bit-Parity Self-Test</h2>
       <p style="font-size:12.5px;color:var(--muted);margin:0 0 10px;">
         Compiled end-to-end via <code>rattle theorem &rarr; typing &rarr; verdict -O3 --no-fallback</code>
-        (<strong>0 <code>--unproved</code> flags</strong>, <strong>0 <code>unsafe</code> blocks</strong>, 12 foreign-caller-safe C exports).
-        Runs at <strong>41.37 ns/tick</strong> native (1.50&times; faster than <code>gcc -std=c11 -O3 -Werror</code> at 62.13 ns/tick).
-        All <strong>10/10</strong> adversarial soundness mutants rejected by <code>rattle theorem</code>.
+        (<strong>0 <code>--unproved</code> flags</strong>, <strong>0 <code>unsafe</code> blocks</strong>, 15 foreign-caller-safe C exports
+        covering control plane, fencing, budget, Linux VM isolation, and HTTPS/SSRF read-only web egress).
+        All <strong>14/14</strong> adversarial soundness mutants rejected by <code>rattle theorem</code>.
       </p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="primary" onclick="runBrowserParityTest()">Run 4-Way Rattle Bit-Parity Test (1,088 Vectors)</button>
+        <button class="primary" onclick="runBrowserParityTest()">Run 4-Way Rattle Bit-Parity Test (1,344 Vectors)</button>
       </div>
       <div id="parityOut" class="parity-out">
-        Frozen 4-Way SHA-256 (Python == Pure Rattle -O3 == C11 -Werror == Browser JS):<br />
-        <code>382d4c883d80782edc2b5f4df559a2b35086d6b8f6125ffeef88a1daf6f4e9f8</code><br />
-        Click the button above to verify live in your browser using WebCrypto SHA-256.
+        Click the button above to fetch <code>assets/rattle_parity_vectors.json</code> (1,344 vectors across all 11 core gates)
+        and verify live WebCrypto SHA-256 bit-parity against Python, Pure Rattle -O3, and GCC C11 -Werror!
       </div>
     </div>
   </div>

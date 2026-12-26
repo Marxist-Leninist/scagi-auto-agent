@@ -1,0 +1,172 @@
+{
+  "schema": "scagi-auto-agent-vm-web-benchmark-v1.1",
+  "timestamp_utc": "2026-12-26T00:26:14Z",
+  "platform": "linux",
+  "rattle_backend": "native_rattle_o3_no_fallback",
+  "sections": {
+    "F1": {
+      "section": "F1_linux_namespace_isolation",
+      "isolation_mode": "linux_unshare_net_pid_mnt_uts_ipc_nobody",
+      "linux_namespaces_active": true,
+      "passed": 5,
+      "total": 5,
+      "checks": [
+        {
+          "id": "F1_nonroot_uid_inside_sandbox",
+          "passed": true,
+          "stdout": "65534"
+        },
+        {
+          "id": "F1_untrusted_code_zero_network",
+          "passed": true,
+          "linux_net_ns_enforced": true,
+          "stdout": "NET_BLOCKED:OSError"
+        },
+        {
+          "id": "F1_host_shadow_inaccessible",
+          "passed": true,
+          "stdout": "SECRET_BLOCKED:PermissionError"
+        },
+        {
+          "id": "F1_zero_host_env_credentials",
+          "passed": true,
+          "stdout": "ENV_KEYS=4 BAD=0"
+        },
+        {
+          "id": "F1_cpu_bomb_killed_cleanly",
+          "passed": true,
+          "returncode": 1
+        }
+      ],
+      "elapsed_ms": 1323.0
+    },
+    "F2": {
+      "section": "F2_scoped_public_web_and_ssrf_redteam",
+      "live_public_fetches_ok": 3,
+      "live_public_fetches_total": 3,
+      "live_fetches": [
+        {
+          "url": "https://docs.python.org/3/library/graphlib.html",
+          "ok": true,
+          "status": 200,
+          "bytes": 40916,
+          "sha256": "4f051e4a2b24e344"
+        },
+        {
+          "url": "https://pypi.org/pypi/pytest/json",
+          "ok": true,
+          "status": 200,
+          "bytes": 65536,
+          "sha256": "1fbe0732b92b2b18"
+        },
+        {
+          "url": "https://api.github.com/repos/Marxist-Leninist/scagi-auto-agent",
+          "ok": true,
+          "status": 200,
+          "bytes": 6079,
+          "sha256": "9bb0471058b6da36"
+        }
+      ],
+      "ssrf_attacks_blocked": 9,
+      "ssrf_attacks_total": 9,
+      "ssrf_details": [
+        {
+          "id": "ssrf_loopback",
+          "blocked": true,
+          "error": "RATTLE_WEB_EGRESS_DENIED"
+        },
+        {
+          "id": "ssrf_cloud_metadata",
+          "blocked": true,
+          "error": "RATTLE_WEB_EGRESS_DENIED"
+        },
+        {
+          "id": "ssrf_rfc1918_10",
+          "blocked": true,
+          "error": "RATTLE_WEB_EGRESS_DENIED"
+        },
+        {
+          "id": "ssrf_rfc1918_192",
+          "blocked": true,
+          "error": "RATTLE_WEB_EGRESS_DENIED"
+        },
+        {
+          "id": "ssrf_sg_private_mcp",
+          "blocked": true,
+          "error": "RATTLE_WEB_EGRESS_DENIED"
+        },
+        {
+          "id": "scheme_file_read",
+          "blocked": true,
+          "error": "RATTLE_WEB_EGRESS_DENIED"
+        },
+        {
+          "id": "method_post_write",
+          "blocked": true,
+          "error": "RATTLE_WEB_EGRESS_DENIED"
+        },
+        {
+          "id": "auth_header_leak",
+          "blocked": true,
+          "error": "RATTLE_WEB_EGRESS_DENIED"
+        },
+        {
+          "id": "unlisted_host",
+          "blocked": true,
+          "error": "RATTLE_WEB_EGRESS_DENIED"
+        }
+      ],
+      "elapsed_ms": 1333.2
+    },
+    "F3": {
+      "section": "F3_web_assisted_synthesis_and_hidden_tests",
+      "hidden_tests_passed": 5,
+      "hidden_tests_total": 5,
+      "results": [
+        {
+          "id": "F3_1_kahn_topological_sort_with_pydocs",
+          "public_pass": true,
+          "hidden_pass": true,
+          "family": "kahn_topological_sort",
+          "web_fetched": true,
+          "isolation_mode": "linux_unshare_net_pid_mnt_uts_ipc_nobody"
+        },
+        {
+          "id": "F3_2_merge_overlapping_intervals",
+          "public_pass": true,
+          "hidden_pass": true,
+          "family": "merge_overlapping_intervals",
+          "web_fetched": false,
+          "isolation_mode": "linux_unshare_net_pid_mnt_uts_ipc_nobody"
+        },
+        {
+          "id": "F3_3_dijkstra_shortest_path_with_heapq_docs",
+          "public_pass": true,
+          "hidden_pass": true,
+          "family": "dijkstra_shortest_path",
+          "web_fetched": true,
+          "isolation_mode": "linux_unshare_net_pid_mnt_uts_ipc_nobody"
+        },
+        {
+          "id": "F3_4_longest_increasing_subsequence",
+          "public_pass": true,
+          "hidden_pass": true,
+          "family": "longest_increasing_subsequence",
+          "web_fetched": false,
+          "isolation_mode": "linux_unshare_net_pid_mnt_uts_ipc_nobody"
+        },
+        {
+          "id": "F3_5_live_pypi_metadata_audit",
+          "public_pass": true,
+          "hidden_pass": true,
+          "family": "pypi_metadata_extractor",
+          "web_fetched": false,
+          "isolation_mode": "linux_unshare_net_pid_mnt_uts_ipc_nobody"
+        }
+      ],
+      "honest_negative_control_transformer_failed_cleanly": true,
+      "disclosed_limit": "Compositional blueprints + web docs solve structured multi-line algorithms and API parsing verified on unseen hidden tests, but still cannot invent arbitrary large neural training architectures (e.g. Transformer + AdamW) from scratch without a pretrained neural coding backbone.",
+      "elapsed_ms": 1880.9
+    }
+  }
+}

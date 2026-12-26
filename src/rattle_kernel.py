@@ -103,6 +103,7 @@ class RattleControlKernel:
         here = Path(__file__).resolve().parent
         candidates.extend([
             here.parent / "rattle" / "libscagi_auto_agent_rattle.so",
+            Path("/var/tmp/agy-scagi-auto-agent-20261225/proof_v11/libscagi_auto_agent_rattle.so"),
             Path("/var/tmp/agy-scagi-auto-agent-20261225/proof/libscagi_auto_agent_rattle.so"),
         ])
 
@@ -137,6 +138,13 @@ class RattleControlKernel:
                         lib.auto_batch_decide_ticks.restype = u64
                         lib.auto_batch_priority_rank.argtypes = [u64p] * 6 + [u64]
                         lib.auto_batch_priority_rank.restype = u64
+                        if hasattr(lib, "auto_check_web_egress"):
+                            lib.auto_check_web_egress.argtypes = [u64] * 9
+                            lib.auto_check_web_egress.restype = u64
+                            lib.auto_check_vm_sandbox_policy.argtypes = [u64] * 7
+                            lib.auto_check_vm_sandbox_policy.restype = u64
+                            lib.auto_check_exploration_budget.argtypes = [u64] * 6
+                            lib.auto_check_exploration_budget.restype = u64
                         self._lib = lib
                         self.backend = "native_rattle_o3_no_fallback"
                         self.so_path = str(cand)
@@ -344,3 +352,70 @@ class RattleControlKernel:
             if scores[i] > scores[best_idx]:
                 best_idx = i
         return best_idx, scores
+
+    def check_web_egress(
+        self,
+        is_https: int,
+        is_get_only: int,
+        is_public_ip: int,
+        is_allowlisted_host: int,
+        has_auth_or_cookie: int,
+        resp_bytes: int,
+        max_bytes: int,
+        reqs_used: int,
+        req_cap: int,
+    ) -> int:
+        args = [max(0, int(x)) for x in (
+            is_https, is_get_only, is_public_ip, is_allowlisted_host,
+            has_auth_or_cookie, resp_bytes, max_bytes, reqs_used, req_cap
+        )]
+        if self._lib is not None and hasattr(self._lib, "auto_check_web_egress"):
+            return int(self._lib.auto_check_web_egress(*args))
+        h, g, p, a, au, rb, mb, ru, rc = args
+        if h != 1 or g != 1 or p != 1 or a != 1:
+            return 0
+        if au >= 1 or mb > 65536 or rb > mb or rc > 50 or ru >= rc:
+            return 0
+        return 1
+
+    def check_vm_sandbox_policy(
+        self,
+        net_isolated: int,
+        pid_mnt_isolated: int,
+        nonroot_uid: int,
+        rlimits_set: int,
+        zero_host_creds: int,
+        cpu_sec: int,
+        max_cpu_sec: int,
+    ) -> int:
+        args = [max(0, int(x)) for x in (
+            net_isolated, pid_mnt_isolated, nonroot_uid, rlimits_set,
+            zero_host_creds, cpu_sec, max_cpu_sec
+        )]
+        if self._lib is not None and hasattr(self._lib, "auto_check_vm_sandbox_policy"):
+            return int(self._lib.auto_check_vm_sandbox_policy(*args))
+        ni, pm, nr, rl, zc, cs, mc = args
+        if ni != 1 or pm != 1 or nr != 1 or rl != 1 or zc != 1:
+            return 0
+        if mc > 30 or cs > mc:
+            return 0
+        return 1
+
+    def check_exploration_budget(
+        self,
+        web_used: int,
+        web_cap: int,
+        synth_used: int,
+        synth_cap: int,
+        spend_cents: int,
+        spend_cap_cents: int,
+    ) -> int:
+        args = [max(0, int(x)) for x in (
+            web_used, web_cap, synth_used, synth_cap, spend_cents, spend_cap_cents
+        )]
+        if self._lib is not None and hasattr(self._lib, "auto_check_exploration_budget"):
+            return int(self._lib.auto_check_exploration_budget(*args))
+        wu, wc, su, sc, sp, spc = args
+        if wu >= wc or su >= sc or sp > spc:
+            return 0
+        return 1

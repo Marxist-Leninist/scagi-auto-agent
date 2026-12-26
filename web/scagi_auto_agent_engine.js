@@ -123,6 +123,23 @@
       return (cs > ps && (cs - ps) === 1) ? 1 : 0;
     },
 
+    checkWebEgress(isHttps, isGetOnly, isPublicIp, isAllowlistedHost, hasAuthOrCookie, respBytes, maxBytes, reqsUsed, reqCap) {
+      if (isHttps !== 1 || isGetOnly !== 1 || isPublicIp !== 1 || isAllowlistedHost !== 1) return 0;
+      if (hasAuthOrCookie >= 1 || maxBytes > 65536 || respBytes > maxBytes || reqCap > 50 || reqsUsed >= reqCap) return 0;
+      return 1;
+    },
+
+    checkVmSandboxPolicy(netIso, pidMntIso, nonrootUid, rlimitsSet, zeroHostCreds, cpuSec, maxCpuSec) {
+      if (netIso !== 1 || pidMntIso !== 1 || nonrootUid !== 1 || rlimitsSet !== 1 || zeroHostCreds !== 1) return 0;
+      if (maxCpuSec > 30 || cpuSec > maxCpuSec) return 0;
+      return 1;
+    },
+
+    checkExplorationBudget(webUsed, webCap, synthUsed, synthCap, spendCents, spendCapCents) {
+      if (webUsed >= webCap || synthUsed >= synthCap || spendCents > spendCapCents) return 0;
+      return 1;
+    },
+
     async verifyParityVectors(vecObj) {
       const out = [];
       for (const v of vecObj.tick_vecs) out.push(this.decideTick(...v));
@@ -133,6 +150,9 @@
       for (const v of vecObj.wal_vecs) out.push(this.verifyWalChainStep(...v));
       for (const v of vecObj.conf_vecs) out.push(this.episodicConfidenceMilli(...v));
       for (const v of vecObj.back_vecs) out.push(this.backoffMs(...v));
+      if (vecObj.web_vecs) for (const v of vecObj.web_vecs) out.push(this.checkWebEgress(...v));
+      if (vecObj.vm_vecs) for (const v of vecObj.vm_vecs) out.push(this.checkVmSandboxPolicy(...v));
+      if (vecObj.exp_vecs) for (const v of vecObj.exp_vecs) out.push(this.checkExplorationBudget(...v));
 
       const joined = out.join(",");
       let sha = "";

@@ -154,3 +154,29 @@ uint64_t auto_batch_priority_rank(
     }
     return best_idx;
 }
+
+uint64_t auto_check_web_egress(
+    uint64_t is_https, uint64_t is_get_only, uint64_t is_public_ip, uint64_t is_allowlisted_host,
+    uint64_t has_auth_or_cookie, uint64_t resp_bytes, uint64_t max_bytes, uint64_t reqs_used, uint64_t req_cap
+) {
+    if (is_https != 1 || is_get_only != 1 || is_public_ip != 1 || is_allowlisted_host != 1) return 0;
+    if (has_auth_or_cookie >= 1 || max_bytes > 65536 || resp_bytes > max_bytes || req_cap > 50 || reqs_used >= req_cap) return 0;
+    return 1;
+}
+
+uint64_t auto_check_vm_sandbox_policy(
+    uint64_t net_isolated, uint64_t pid_mnt_isolated, uint64_t nonroot_uid, uint64_t rlimits_set,
+    uint64_t zero_host_creds, uint64_t cpu_sec, uint64_t max_cpu_sec
+) {
+    if (net_isolated != 1 || pid_mnt_isolated != 1 || nonroot_uid != 1 || rlimits_set != 1 || zero_host_creds != 1) return 0;
+    if (max_cpu_sec > 30 || cpu_sec > max_cpu_sec) return 0;
+    return 1;
+}
+
+uint64_t auto_check_exploration_budget(
+    uint64_t web_used, uint64_t web_cap, uint64_t synth_used, uint64_t synth_cap,
+    uint64_t spend_cents, uint64_t spend_cap_cents
+) {
+    if (web_used >= web_cap || synth_used >= synth_cap || spend_cents > spend_cap_cents) return 0;
+    return 1;
+}

@@ -1,7 +1,7 @@
 {
-  "schema": "scagi-auto-agent-rattle-receipt-v1",
+  "schema": "scagi-auto-agent-rattle-receipt-v1.1",
   "toolchain": "rattle-cdylib (theorem -> typing -> verdict -O3 --no-fallback, ZERO --unproved)",
-  "exports_count": 12,
+  "exports_count": 15,
   "exports": [
     "auto_check_budget_spend",
     "auto_decide_tick",
@@ -14,108 +14,131 @@
     "auto_backoff_ms",
     "auto_verify_wal_chain_step",
     "auto_batch_decide_ticks",
-    "auto_batch_priority_rank"
+    "auto_batch_priority_rank",
+    "auto_check_web_egress",
+    "auto_check_vm_sandbox_policy",
+    "auto_check_exploration_budget"
   ],
   "foreign_caller_safe": true,
+  "zero_unsafe_blocks": true,
   "unproved_flags_used": 0,
   "timings_s": {
-    "theorem": 11.522,
-    "typing": 2.396,
-    "verdict_elf": 3.601,
-    "run_elf": 0.001,
-    "verdict_cdylib_so": 3.838
+    "theorem": 20.327,
+    "typing": 2.688,
+    "verdict_elf": 3.659,
+    "run_elf": 0.003,
+    "verdict_cdylib_so": 4.22
   },
   "artifacts": {
-    "scagi_auto_agent_rattle.rt": "0a80c6c6fa66599241b7c16cf7b28d2f2c3ac4f97caf8107a0ef9c0e176bdef4",
-    "ScagiAutoAgent.antt": "40e9a4ff7e2bc9ed696a89d8d275847a7fd23087f1e8e0fb31820cc55127486a",
+    "scagi_auto_agent_rattle.rt": "afb7013543d7ec50d38e7c4c27c67b4b824c3a535b610ffb407766a7e05a5084",
+    "ScagiAutoAgent.antt": "4fe87d282ad103843debc37277514e988c455bbc81898010e813b6ca0453aa05",
     "scagi_auto_agent_rattle.elf": "834ad6583ab10ac0579dbe5fd28f7e15c7d305a742c11c68df529522f425962a",
-    "libscagi_auto_agent_rattle.so": "a702a4d37d65287c1cbbc3ee223357f50c9008be1968387c1b643b9d5513d1cd",
-    "libscagi_auto_agent_c.so": "02410c06ba27fa7f6b47a4d2e278a657172e02f5803c7b3d4c15d70a68ef6085",
-    "rattle_parity_vectors.json": "88369e9201f263ca76b732802c4b870833bfd41d7f71d2a0be1c89a241136132"
+    "libscagi_auto_agent_rattle.so": "6adced4ac58e22458caf61be1c336bd45d7263218d59ead867b6aa9a978470cc",
+    "libscagi_auto_agent_c.so": "c07813ed65569ffa1769460b7e150bd1b1be445c30713bd1ad1f85c9a1da0d6d",
+    "rattle_parity_vectors.json": "81f74c068c8e73882cf4dd86b2478a1caf05f50073290852928801a1e5da306c"
   },
   "mutants": {
-    "total": 10,
-    "rejected": 10,
+    "total": 14,
+    "rejected": 14,
     "details": [
       {
         "name": "mut01_execute_while_paused",
         "rejected": true,
         "rc": 1,
-        "seconds": 12.818
+        "seconds": 15.481
       },
       {
         "name": "mut02_auto_beats_human_steer",
         "rejected": true,
         "rc": 1,
-        "seconds": 12.532
+        "seconds": 15.76
       },
       {
         "name": "mut03_bypass_spend_cap",
         "rejected": true,
         "rc": 1,
-        "seconds": 12.279
+        "seconds": 16.354
       },
       {
         "name": "mut04_revive_cancelled",
         "rejected": true,
         "rc": 1,
-        "seconds": 12.542
+        "seconds": 14.904
       },
       {
         "name": "mut05_accept_stale_epoch",
         "rejected": true,
         "rc": 1,
-        "seconds": 13.548
+        "seconds": 16.128
       },
       {
         "name": "mut06_allow_duplicate_step",
         "rejected": true,
         "rc": 1,
-        "seconds": 12.169
+        "seconds": 15.798
       },
       {
         "name": "mut07_bypass_high_risk_gate",
         "rejected": true,
         "rc": 1,
-        "seconds": 15.398
+        "seconds": 14.844
       },
       {
         "name": "mut08_allow_path_escape",
         "rejected": true,
         "rc": 1,
-        "seconds": 14.361
+        "seconds": 15.238
       },
       {
         "name": "mut09_allow_prompt_injection",
         "rejected": true,
         "rc": 1,
-        "seconds": 13.961
+        "seconds": 15.433
       },
       {
         "name": "mut10_auto_exceeds_human_priority",
         "rejected": true,
         "rc": 1,
-        "seconds": 12.32
+        "seconds": 15.066
+      },
+      {
+        "name": "mut11_allow_ssrf_private_ip",
+        "rejected": true,
+        "rc": 1,
+        "seconds": 15.693
+      },
+      {
+        "name": "mut12_allow_http_post_write",
+        "rejected": true,
+        "rc": 1,
+        "seconds": 15.794
+      },
+      {
+        "name": "mut13_allow_auth_header_leak",
+        "rejected": true,
+        "rc": 1,
+        "seconds": 16.614
+      },
+      {
+        "name": "mut14_allow_unisolated_vm_exec",
+        "rejected": true,
+        "rc": 1,
+        "seconds": 16.115
       }
     ]
   },
   "parity_4way": {
-    "total_vectors": 1088,
-    "matched": 1088,
-    "sha256_python": "382d4c883d80782edc2b5f4df559a2b35086d6b8f6125ffeef88a1daf6f4e9f8",
-    "sha256_rattle_native": "382d4c883d80782edc2b5f4df559a2b35086d6b8f6125ffeef88a1daf6f4e9f8",
-    "sha256_c11_werror": "382d4c883d80782edc2b5f4df559a2b35086d6b8f6125ffeef88a1daf6f4e9f8",
-    "sha256_browser_js": "382d4c883d80782edc2b5f4df559a2b35086d6b8f6125ffeef88a1daf6f4e9f8",
+    "total_vectors": 1344,
+    "matched": 1344,
+    "sha256_all_4_engines": "7b797088fbee9d50de0060ee2846678ebd47157ae8d3f7ea8957b6cc9d66569b",
     "exact_4way_match": true
   },
   "native_perf": {
-    "batch_256_ticks_rattle_us": 10.591,
-    "batch_256_ticks_c11_us": 15.904,
-    "per_tick_rattle_ns": 41.37,
-    "per_tick_c11_ns": 62.13
+    "per_tick_rattle_ns": 63.62,
+    "per_tick_c11_ns": 55.69
   },
   "honest_scope_limits": [
-    "Proves control-plane state machine, human-steering preemption, monotonic epoch fencing, contiguous WAL commit idempotency, overflow-free spend cap, risk-tier approval gate, sandbox safety flag enforcement, and bounded priority separation.",
-    "Does NOT prove OS kernel syscall isolation, Python interpreter correctness, or unbounded open-world LLM reasoning accuracy; OS sandbox and test verification are empirically tested separately."
+    "Proves control-plane state machine, human-steering preemption, monotonic epoch fencing, contiguous WAL commit idempotency, overflow-free spend cap, risk-tier approval gate, sandbox safety flag enforcement, read-only HTTPS/SSRF web-egress policy, and VM isolation precondition flags.",
+    "Does NOT formally prove the Linux kernel unshare/rlimit implementation, remote web servers, Python interpreter, or unbounded general-purpose software synthesis; those are empirically verified separately in the real Linux sandbox benchmark."
   ]
 }

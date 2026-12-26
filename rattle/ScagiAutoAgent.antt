@@ -46,3 +46,15 @@ auto-backoff-bounded cur max_ms h = h
 -- 9. Batch Kernel Max Size (256 ticks fits safely without buffer overflow)
 pub auto-batch-max-bound : (i n : ℕ) → i < n → n ≤ 256 → i < 256
 auto-batch-max-bound i n hi hn = omega (hi, hn)
+
+-- 10. Scoped Public Web Egress Response Cap (<= 65536 bytes prevents memory exhaustion)
+pub auto-web-egress-bounded : (resp max_b : ℕ) → resp ≤ max_b → max_b ≤ 65536 → resp ≤ 65536
+auto-web-egress-bounded resp max_b hr hm = omega (hr, hm)
+
+-- 11. Linux Sandbox CPU Time Cap (<= 30 seconds prevents runaway guest loops)
+pub auto-vm-cpu-bounded : (cpu max_c : ℕ) → cpu ≤ max_c → max_c ≤ 30 → cpu ≤ 30
+auto-vm-cpu-bounded cpu max_c hc hm = omega (hc, hm)
+
+-- 12. Exploration Request Quota Strictly Monotonic
+pub auto-web-quota-step : (used cap : ℕ) → used < cap → used + 1 ≤ cap
+auto-web-quota-step used cap h = omega h
