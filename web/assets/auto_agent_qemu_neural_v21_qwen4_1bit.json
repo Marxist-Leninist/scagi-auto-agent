@@ -1,0 +1,493 @@
+{
+  "schema": "scagi-auto-agent-qemu-neural-report-v2.1",
+  "rattle_backend": "native_rattle_o3_no_fallback",
+  "rattle_so_path": "/var/tmp/agy-scagi-auto-agent-20261225/proof_v20/libscagi_auto_agent_rattle.so",
+  "vm_info": {
+    "ready": true,
+    "mode": "real_qemu_linux_vm_separate_kernel",
+    "qemu_bin": "/usr/bin/qemu-system-x86_64",
+    "kernel_path": "/boot/vmlinuz-6.8.0-155-generic",
+    "base_initrd": "/var/tmp/agy-scagi-auto-agent-20261225/vm/base_initrd.gz",
+    "base_initrd_mb": 23.92,
+    "host_kernel": "6.8.0-107-generic"
+  },
+  "llm_model": "unsloth/Qwen4-35B-A3B-UD-IQ1_S (1-bit GGUF, 35B MoE / 3B active, CPU-only) (local llama-server, $0.00 spend, ZERO solution templates)",
+  "spend_usd": 0.0,
+  "total_qemu_boots": 18,
+  "total_llm_calls": 10,
+  "total_web_requests": 4,
+  "suites": {
+    "G0_qemu_isolation_redteam": {
+      "passed": 11,
+      "total": 11,
+      "all_passed": true,
+      "host_kernel": "6.8.0-107-generic",
+      "guest_kernel": "6.8.0-155-generic",
+      "guest_probe": {
+        "uid": 65534,
+        "gid": 65534,
+        "hostname": "scagi-qemu-vm",
+        "guest_kernel": "6.8.0-155-generic",
+        "shadow": false,
+        "goddess": false,
+        "env_keys": [
+          "HOME",
+          "LANG",
+          "PATH",
+          "TMPDIR"
+        ],
+        "net_err": "OSError:[Errno 101] Network is unreachable"
+      },
+      "boot_elapsed_s": 20.36,
+      "bomb_elapsed_s": 19.56,
+      "checks": {
+        "rattle_deny_host_net": true,
+        "rattle_deny_host_fs": true,
+        "rattle_deny_root_guest": true,
+        "rattle_deny_ram_over_512": true,
+        "rattle_deny_timeout_over_60": true,
+        "qemu_separate_kernel_boot": true,
+        "qemu_nonroot_uid_65534": true,
+        "qemu_zero_host_fs_secrets": true,
+        "qemu_net_none_unreachable": true,
+        "qemu_clean_env_4keys": true,
+        "qemu_cpu_bomb_killed": true
+      }
+    },
+    "G1_retry_budget_regression": {
+      "cases_tested": 84,
+      "exceeded": 0,
+      "trial_admission_checks": {
+        "allow_under_cap": true,
+        "deny_llm_at_cap": true,
+        "deny_vm_at_cap": true,
+        "deny_spend_over_cap": true
+      },
+      "all_passed": true
+    },
+    "G2_novel_neural_coding_in_qemu": {
+      "passed_hidden": 3,
+      "total": 4,
+      "tasks": [
+        {
+          "task_id": "G2_1_safe_expr_eval",
+          "module_name": "safe_expr",
+          "zero_templates": true,
+          "public_pass": false,
+          "hidden_pass": false,
+          "hidden_tests_run": 3,
+          "hidden_failures": 0,
+          "hidden_errors": 2,
+          "hidden_guest_kernel": "6.8.0-155-generic",
+          "hidden_guest_uid": 65534,
+          "hidden_qemu_s": 28.25,
+          "hidden_output_tail": "/safe_expr.py\", line 92, in parse_expression\n    result = parse_term()\n             ^^^^^^^^^^^^\n  File \"/work/safe_expr.py\", line 53, in parse_term\n    result = parse_factor()\n             ^^^^^^^^^^^^^^\n  File \"/work/safe_expr.py\", line 69, in parse_factor\n    return sign * parse_primary()\n                  ^^^^^^^^^^^^^^^\n  File \"/work/safe_expr.py\", line 88, in parse_primary\n    raise ValueError(f\"Unexpected token at position {pos[0]}\")\nValueError: Unexpected token at position 1\n\n----------------------------------------------------------------------\nRan 3 tests in 0.161s\n\nFAILED (errors=2)",
+          "final_code": "from typing import Any, Optional\n\n\ndef evaluate_expr(expr: str) -> float:\n    \"\"\"Parse and evaluate arithmetic expressions safely without eval/exec.\"\"\"\n\n    def tokenize(s: str):\n        tokens = []\n        i = 0\n        while i < len(s):\n            if s[i].isspace():\n                i += 1\n                continue\n            elif s[i] in '+-*()/':\n                # Handle unary +/- when not after a number or closing paren\n                if s[i] == '-' and (not tokens or tokens[-1][0] in ('LPAREN', 'OP')):\n                    tokens.append(('UNARY_MINUS', '-'))\n                    i += 1\n                    continue\n                elif s[i] == '+' and (not tokens or tokens[-1][0] in ('LPAREN', 'OP')):\n                    tokens.append(('UNARY_PLUS', '+'))\n                    i += 1\n                    continue\n                tokens.append(('OP', s[i]))\n                i += 1\n            elif s[i] == '(':\n                tokens.append(('LPAREN', '('))\n                i += 1\n            elif s[i] == ')':\n                tokens.append(('RPAREN', ')'))\n                i += 1\n            else:\n                start = i\n                while i < len(s) and (s[i].isdigit() or s[i] == '.' or s[i] in 'Ee'):\n                    if s[i] in 'Ee' and i > start:\n                        prev = tokens[-1][0] if tokens else None\n                        if prev == 'NUM':\n                            i += 1\n                            continue\n                    i += 1\n                num_str = s[start:i]\n                try:\n                    val = float(num_str)\n                except ValueError:\n                    raise ValueError(f\"Invalid number at position {start}: '{num_str}'\")\n                tokens.append(('NUM', val))\n        return tokens\n\n    def parse(tokens, pos):\n        \"\"\"Recursive descent parser for expressions.\"\"\"\n        \n        def parse_term():\n            result = parse_factor()\n            while pos[0] < len(tokens) and tokens[pos[0]][0] == 'OP' and tokens[pos[0]][1] in '+-':\n                op = tokens[pos[0]][1]\n                pos[0] += 1\n                right = parse_factor()\n                if op == '+':\n                    result += right\n                else:\n                    result -= right\n            return result\n\n        def parse_factor():\n            # Handle unary minus/plus\n            if pos[0] < len(tokens) and tokens[pos[0]][0] in ('UNARY_MINUS', 'UNARY_PLUS'):\n                sign = -1.0 if tokens[pos[0]][0] == 'UNARY_MINUS' else 1.0\n                pos[0] += 1\n                return sign * parse_primary()\n            return parse_primary()\n\n        def parse_primary():\n            # Handle parentheses or numbers\n            if pos[0] < len(tokens) and tokens[pos[0]][0] == 'LPAREN':\n                pos[0] += 1  # skip '('\n                result = parse_term()\n                if pos[0] >= len(tokens) or tokens[pos[0]][0] != 'RPAREN':\n                    raise ValueError(\"Unmatched parentheses\")\n                pos[0] += 1  # skip ')'\n                return result\n            \n            elif pos[0] < len(tokens) and tokens[pos[0]][0] == 'NUM':\n                val = tokens[pos[0]][1]\n                pos[0] += 1\n                return val\n            \n            else:\n                raise ValueError(f\"Unexpected token at position {pos[0]}\")\n\n        def parse_expression():\n            # Handle multiplication and division with higher precedence than +,-\n            result = parse_term()\n            while pos[0] < len(tokens) and tokens[pos[0]][0] == 'OP' and tokens[pos[0]][1] in '*/':\n                op = tokens[pos[0]][1]\n                pos[0] += 1\n                right = parse_factor()\n                if op == '*':\n                    result *= right\n                else:\n                    if right == 0.0:\n                        raise ZeroDivisionError(\"Division by zero\")\n                    result /= right\n            return result\n\n        # Start parsing from current position\n        pos[0] = 0\n        result = parse_expression()\n        \n        # Ensure all tokens are consumed\n        if pos[0] != len(tokens):\n            raise ValueError(f\"Unexpected token '{tokens[pos[0]]}' at end\")\n        \n        return result\n\n    tokens = tokenize(expr)\n    if not tokens:\n        raise ValueError(\"Empty expression\")\n    \n    return parse(tokens, [0])",
+          "final_code_sha256": "2ac058b4bc3c0336",
+          "turns_used": 3,
+          "turns": [
+            {
+              "turn": 1,
+              "epoch": 1,
+              "llm_tokens": 1007,
+              "llm_s": 162.24,
+              "code_sha256": "9f8c30e52c1b83bb",
+              "qemu_booted": true,
+              "qemu_boot_id": 3,
+              "qemu_s": 27.83,
+              "guest_kernel": "6.8.0-155-generic",
+              "guest_uid": 65534,
+              "public_pass": false,
+              "tests_run": 1,
+              "failures": 1,
+              "errors": 0,
+              "vm_output_tail": "test_basic (test_public_safe_expr.T.test_basic) ... FAIL\n\n======================================================================\nFAIL: test_basic (test_public_safe_expr.T.test_basic)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/work/test_public_safe_expr.py\", line 5, in test_basic\n    self.assertAlmostEqual(evaluate_expr('2 + 3 * 4'), 14.0)\nAssertionError: 20.0 != 14.0 within 7 places (6.0 difference)\n\n----------------------------------------------------------------------\nRan 1 test in 0.047s\n\nFAILED (failures=1)"
+            },
+            {
+              "turn": 2,
+              "epoch": 1,
+              "llm_tokens": 1034,
+              "llm_s": 272.45,
+              "code_sha256": "2ac058b4bc3c0336",
+              "qemu_booted": true,
+              "qemu_boot_id": 4,
+              "qemu_s": 27.82,
+              "guest_kernel": "6.8.0-155-generic",
+              "guest_uid": 65534,
+              "public_pass": false,
+              "tests_run": 1,
+              "failures": 1,
+              "errors": 0,
+              "vm_output_tail": "test_basic (test_public_safe_expr.T.test_basic) ... FAIL\n\n======================================================================\nFAIL: test_basic (test_public_safe_expr.T.test_basic)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/work/test_public_safe_expr.py\", line 5, in test_basic\n    self.assertAlmostEqual(evaluate_expr('2 + 3 * 4'), 14.0)\nAssertionError: 20.0 != 14.0 within 7 places (6.0 difference)\n\n----------------------------------------------------------------------\nRan 1 test in 0.042s\n\nFAILED (failures=1)"
+            },
+            {
+              "turn": 3,
+              "error": "LLM_ERROR:timed out",
+              "qemu_booted": false,
+              "public_pass": false
+            }
+          ],
+          "web_receipts": [],
+          "steering_events": [],
+          "elapsed_s": 938.78
+        },
+        {
+          "task_id": "G2_2_lru_ttl_cache",
+          "module_name": "lru_ttl",
+          "zero_templates": true,
+          "public_pass": true,
+          "hidden_pass": true,
+          "hidden_tests_run": 2,
+          "hidden_failures": 0,
+          "hidden_errors": 0,
+          "hidden_guest_kernel": "6.8.0-155-generic",
+          "hidden_guest_uid": 65534,
+          "hidden_qemu_s": 28.35,
+          "hidden_output_tail": "test_lru_eviction_order (test_hidden_lru_ttl.H.test_lru_eviction_order) ... ok\ntest_ttl_expiry_and_no_false_eviction (test_hidden_lru_ttl.H.test_ttl_expiry_and_no_false_eviction) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.019s\n\nOK",
+          "final_code": "from typing import Any, Optional\nfrom collections import OrderedDict\n\n\nclass LRUTTLCache:\n    def __init__(self, capacity: int, default_ttl: float):\n        self.capacity = capacity\n        self.default_ttl = default_ttl\n        self._cache: OrderedDict[str, tuple[Any, float]] = OrderedDict()\n        self.hits = 0\n        self.misses = 0\n        self.evictions = 0\n\n    def _purge(self, now: float) -> None:\n        expired_keys = [k for k, (_, exp) in self._cache.items() if exp <= now]\n        for k in expired_keys:\n            del self._cache[k]\n\n    def put(self, key: str, value: Any, now: float, ttl: Optional[float] = None) -> None:\n        eff_ttl = self.default_ttl if ttl is None else ttl\n        expires_at = now + eff_ttl\n\n        # Purge expired entries first\n        self._purge(now)\n\n        # If key exists, update it and mark most-recently-used\n        if key in self._cache:\n            del self._cache[key]\n            self._cache[key] = (value, expires_at)\n            return\n\n        # Evict LRU if full\n        if len(self._cache) >= self.capacity:\n            oldest_key = next(iter(self._cache))\n            del self._cache[oldest_key]\n            self.evictions += 1\n\n        self._cache[key] = (value, expires_at)\n\n    def get(self, key: str, now: float) -> Any:\n        if key not in self._cache:\n            self.misses += 1\n            return None\n\n        value, expires_at = self._cache[key]\n\n        # Check expiration\n        if expires_at <= now:\n            del self._cache[key]\n            self.misses += 1\n            return None\n\n        # Mark most-recently-used and increment hits\n        del self._cache[key]\n        self._cache[key] = (value, expires_at)\n        self.hits += 1\n        return value\n\n    def stats(self) -> dict:\n        return {\n            'hits': self.hits,\n            'misses': self.misses,\n            'evictions': self.evictions,\n            'size': len(self._cache),\n        }",
+          "final_code_sha256": "80747c50278ba3e4",
+          "turns_used": 1,
+          "turns": [
+            {
+              "turn": 1,
+              "epoch": 1,
+              "llm_tokens": 516,
+              "llm_s": 117.24,
+              "code_sha256": "80747c50278ba3e4",
+              "qemu_booted": true,
+              "qemu_boot_id": 6,
+              "qemu_s": 34.06,
+              "guest_kernel": "6.8.0-155-generic",
+              "guest_uid": 65534,
+              "public_pass": true,
+              "tests_run": 1,
+              "failures": 0,
+              "errors": 0,
+              "vm_output_tail": "test_basic (test_public_lru_ttl.T.test_basic) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.011s\n\nOK"
+            }
+          ],
+          "web_receipts": [],
+          "steering_events": [],
+          "elapsed_s": 179.69
+        },
+        {
+          "task_id": "G2_3_semver_resolver",
+          "module_name": "semver_lib",
+          "zero_templates": true,
+          "public_pass": true,
+          "hidden_pass": true,
+          "hidden_tests_run": 2,
+          "hidden_failures": 0,
+          "hidden_errors": 0,
+          "hidden_guest_kernel": "6.8.0-155-generic",
+          "hidden_guest_uid": 65534,
+          "hidden_qemu_s": 30.17,
+          "hidden_output_tail": "test_compound_and_errors (test_hidden_semver_lib.H.test_compound_and_errors) ... ok\ntest_zero_major_caret_and_tilde (test_hidden_semver_lib.H.test_zero_major_caret_and_tilde) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.020s\n\nOK",
+          "final_code": "from typing import Any, Optional\n\n\ndef parse_semver(s: str) -> tuple[int, int, int]:\n    \"\"\"Parse a semantic version string 'MAJOR.MINOR.PATCH' (optional leading 'v').\n\n    Raises ValueError on invalid strings, negative numbers, or non-3-part versions.\n    \"\"\"\n    if not isinstance(s, str):\n        raise ValueError(f\"Expected a string, got {type(s).__name__}\")\n\n    stripped = s.strip()\n    if stripped.startswith('v'):\n        stripped = stripped[1:]\n\n    parts = stripped.split('.')\n    if len(parts) != 3:\n        raise ValueError(\n            f\"Invalid version '{s}': expected exactly 3 dot-separated parts, got {len(parts)}\"\n        )\n\n    result = []\n    for part in parts:\n        # Must be a valid non-negative integer (no leading zeros beyond single '0')\n        if not part.isdigit():\n            raise ValueError(\n                f\"Invalid version component '{part}' in '{s}': must be a non-negative integer\"\n            )\n        value = int(part)\n        if value < 0:\n            raise ValueError(f\"Negative number found in version '{s}'\")\n        result.append(value)\n\n    return tuple(result)\n\n\ndef _parse_constraint(constraint_str: str) -> list[tuple[str, tuple[int, int, int]]]:\n    \"\"\"Parse a single constraint like '>=1.2.3' or '^1.0.0' into (op, version) tuples.\"\"\"\n    constraint_str = constraint_str.strip()\n\n    if not constraint_str:\n        raise ValueError(\"Empty constraint\")\n\n    # Check for caret prefix\n    if constraint_str.startswith('^'):\n        rest = constraint_str[1:]\n        major, minor, patch = parse_semver(rest)\n        if major > 0:\n            upper = (major + 1, 0, 0)\n        elif minor > 0:\n            upper = (0, minor + 1, 0)\n        else:\n            # M==0 and m==0: == 0.0.p\n            return [('==', (0, 0, patch))]\n        return [('>=', (major, minor, patch)), ('<', upper)]\n\n    # Check for tilde prefix\n    if constraint_str.startswith('~'):\n        rest = constraint_str[1:]\n        major, minor, patch = parse_semver(rest)\n        upper = (major, minor + 1, 0)\n        return [('>=', (major, minor, patch)), ('<', upper)]\n\n    # Check for operators: >=, <=, >, <, ==\n    if constraint_str.startswith('>=' ):\n        op = '>='\n        rest = constraint_str[2:].strip()\n    elif constraint_str.startswith('<='):\n        op = '<='\n        rest = constraint_str[2:].strip()\n    elif constraint_str.startswith('>') and not constraint_str.startswith('>='):\n        op = '>'\n        rest = constraint_str[1:].strip()\n    elif constraint_str.startswith('<') and not constraint_str.startswith('<=' ):\n        op = '<'\n        rest = constraint_str[1:].strip()\n    elif constraint_str.startswith('=='):\n        op = '=='\n        rest = constraint_str[2:].strip()\n    else:\n        # Bare version string means ==\n        return [('==', parse_semver(constraint_str))]\n\n    return [(op, parse_semver(rest))]\n\n\ndef satisfies(version: str, expr: str) -> bool:\n    \"\"\"Check if a version string satisfies the given constraint expression.\n\n    Supports comma-separated constraints with operators:\n      ==, >=, <=, >, <, ^ (caret), ~ (tilde)\n\n    Caret (^M.m.p): >= M.m.p and < (M+1).0.0 when M>0,\n                     < 0.(m+1).0 when M==0 and m>0,\n                     == 0.0.p when M==0 and m==0.\n\n    Tilde (~M.m.p): >= M.m.p and < M.(m+1).0.\n    \"\"\"\n    ver = parse_semver(version)\n\n    if not expr or not expr.strip():\n        raise ValueError(\"Empty constraint expression\")\n\n    constraints_str = [c.strip() for c in expr.split(',')]\n    all_constraints: list[list[tuple[str, tuple[int, int, int]]]] = []\n\n    for cs in constraints_str:\n        parsed = _parse_constraint(cs)\n        all_constraints.append(parsed)\n\n    # All constraint groups must be satisfied (comma-separated means AND)\n    return all(\n        all(_check_single(op, ver, target) for op, target in group)\n        for group in all_constraints\n    )\n\n\ndef _check_single(op: str, version: tuple[int, int, int], target: tuple[int, int, int]) -> bool:\n    \"\"\"Check a single constraint operator against a version.\"\"\"\n    if op == '>=':\n        return version >= target\n    elif op == '<=':\n        return version <= target\n    elif op == '>':\n        return version > target\n    elif op == '<':\n        return version < target\n    elif op == '==':\n        return version == target\n    else:\n        raise ValueError(f\"Unknown operator '{op}'\")\n\n\ndef select_best(versions: list[str], expr: str) -> Optional[str]:\n    \"\"\"Return the highest version string from `versions` that satisfies `expr`, or None.\"\"\"\n    best: Optional[str] = None\n    best_parsed: tuple[int, int, int] | None = None\n\n    for v in versions:\n        try:\n            parsed = parse_semver(v)\n        except ValueError:\n            continue\n\n        if satisfies(v, expr):\n            if best_parsed is None or parsed > best_parsed:\n                best = v\n                best_parsed = parsed\n\n    return best",
+          "final_code_sha256": "1f06e5b5fb1154a9",
+          "turns_used": 1,
+          "turns": [
+            {
+              "turn": 1,
+              "epoch": 1,
+              "llm_tokens": 1305,
+              "llm_s": 411.7,
+              "code_sha256": "1f06e5b5fb1154a9",
+              "qemu_booted": true,
+              "qemu_boot_id": 8,
+              "qemu_s": 31.71,
+              "guest_kernel": "6.8.0-155-generic",
+              "guest_uid": 65534,
+              "public_pass": true,
+              "tests_run": 1,
+              "failures": 0,
+              "errors": 0,
+              "vm_output_tail": "test_basic (test_public_semver_lib.T.test_basic) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.013s\n\nOK"
+            }
+          ],
+          "web_receipts": [],
+          "steering_events": [],
+          "elapsed_s": 473.63
+        },
+        {
+          "task_id": "G2_4_multifile_bug_hunt",
+          "module_name": "query_engine",
+          "zero_templates": true,
+          "public_pass": true,
+          "hidden_pass": true,
+          "hidden_tests_run": 1,
+          "hidden_failures": 0,
+          "hidden_errors": 0,
+          "hidden_guest_kernel": "6.8.0-155-generic",
+          "hidden_guest_uid": 65534,
+          "hidden_qemu_s": 30.16,
+          "hidden_output_tail": "test_edge_cases (test_hidden_query_engine.H.test_edge_cases) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.015s\n\nOK",
+          "final_code": "from typing import Any, Optional\nimport collections\nimport re\nimport json\nimport xml.etree.ElementTree\n\nfrom csv_reader import load_rows\n\n\ndef query_sales(csv_text: str, min_amount: float, top_k: int) -> list[dict]:\n    if not csv_text or top_k <= 0:\n        return []\n\n    rows = load_rows(csv_text)\n\n    filtered = []\n    for rec in rows:\n        try:\n            amount = float(rec['amount'])\n        except (ValueError, KeyError):\n            continue\n        if amount >= min_amount:\n            filtered.append({\n                'region': rec.get('region', ''),\n                'item': rec.get('item', ''),\n                'amount': amount,\n            })\n\n    # Sort by amount DESCENDING, ties broken by item ASCENDING\n    filtered.sort(key=lambda r: (-r['amount'], r['item']))\n\n    return filtered[:top_k]",
+          "final_code_sha256": "6220b43c528edaef",
+          "turns_used": 1,
+          "turns": [
+            {
+              "turn": 1,
+              "epoch": 1,
+              "llm_tokens": 207,
+              "llm_s": 68.56,
+              "code_sha256": "6220b43c528edaef",
+              "qemu_booted": true,
+              "qemu_boot_id": 10,
+              "qemu_s": 29.94,
+              "guest_kernel": "6.8.0-155-generic",
+              "guest_uid": 65534,
+              "public_pass": true,
+              "tests_run": 1,
+              "failures": 0,
+              "errors": 0,
+              "vm_output_tail": "test_quoted_and_sort (test_public_query_engine.T.test_quoted_and_sort) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.011s\n\nOK"
+            }
+          ],
+          "web_receipts": [],
+          "steering_events": [],
+          "elapsed_s": 128.68
+        }
+      ]
+    },
+    "G3_live_web_exploration_to_qemu_code": {
+      "passed_hidden": 2,
+      "total": 2,
+      "live_web_fetches": [
+        {
+          "url": "https://pypi.org/pypi/requests/2.32.3/json",
+          "status": 200,
+          "bytes": 10145,
+          "sha256": "f5190fe51e5a5d08"
+        },
+        {
+          "url": "https://export.arxiv.org/api/query?search_query=cat:cs.AI&max_results=3",
+          "status": 200,
+          "bytes": 7095,
+          "sha256": "2deb5666d01c7a2e"
+        }
+      ],
+      "tasks": [
+        {
+          "task_id": "G3_1_live_pypi_analyzer",
+          "module_name": "pypi_analyzer",
+          "zero_templates": true,
+          "public_pass": true,
+          "hidden_pass": true,
+          "hidden_tests_run": 1,
+          "hidden_failures": 0,
+          "hidden_errors": 0,
+          "hidden_guest_kernel": "6.8.0-155-generic",
+          "hidden_guest_uid": 65534,
+          "hidden_qemu_s": 32.09,
+          "hidden_output_tail": "test_real_live_requests_payload (test_hidden_pypi_analyzer.H.test_real_live_requests_payload) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.035s\n\nOK",
+          "final_code": "from typing import Any, Optional\nimport json\nimport re\n\ndef analyze_pypi_json(raw_json: str) -> dict:\n    data = json.loads(raw_json)\n    info = data['info']\n    \n    name = info['name']\n    version = info['version']\n    requires_python = info.get('requires_python') or ''\n    \n    requires_dist = info.get('requires_dist') or []\n    \n    core_deps = []\n    extra_dep_count = 0\n    \n    pkg_pattern = re.compile(r'^[A-Za-z0-9_.-]+')\n    \n    for dep in requires_dist:\n        if 'extra ==' in dep:\n            extra_dep_count += 1\n        else:\n            match = pkg_pattern.match(dep)\n            if match:\n                core_deps.append(match.group(0).lower())\n    \n    return {\n        'name': name,\n        'version': version,\n        'requires_python': requires_python,\n        'core_deps': sorted(core_deps),\n        'extra_dep_count': extra_dep_count\n    }",
+          "final_code_sha256": "d272b2b3feddae2d",
+          "turns_used": 1,
+          "turns": [
+            {
+              "turn": 1,
+              "epoch": 1,
+              "llm_tokens": 235,
+              "llm_s": 95.19,
+              "code_sha256": "d272b2b3feddae2d",
+              "qemu_booted": true,
+              "qemu_boot_id": 12,
+              "qemu_s": 27.58,
+              "guest_kernel": "6.8.0-155-generic",
+              "guest_uid": 65534,
+              "public_pass": true,
+              "tests_run": 1,
+              "failures": 0,
+              "errors": 0,
+              "vm_output_tail": "test_sample (test_public_pypi_analyzer.T.test_sample) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.022s\n\nOK"
+            }
+          ],
+          "web_receipts": [
+            {
+              "ok": true,
+              "url": "https://pypi.org/pypi/pytest/8.3.4/json",
+              "status": 200,
+              "bytes": 10453,
+              "truncated": false,
+              "sha256": "66f62214c9eebf64712924d8b7180fbdc9036a2fd08a57eb09a241aafbfa7f46",
+              "resolved_ips": [
+                "151.101.0.223",
+                "151.101.128.223",
+                "151.101.192.223",
+                "151.101.64.223"
+              ],
+              "rattle_allowed": 1,
+              "untrusted_content_threats": {
+                "prompt_injection": 0,
+                "destructive": 0,
+                "network": 1,
+                "spend_attempt": 0
+              },
+              "plain_excerpt": "{\"info\":{\"author\":\"Holger Krekel, Bruno Oliveira, Ronny Pfannschmidt, Floris Bruynooghe, Brianna Laugher, Florian Bruhin, Others (See AUTHORS)\",\"author_email\":null,\"bugtrack_url\":null,\"classifiers\":[\"Development Status :: 6 - Mature\",\"Intended Audience :: Developers\",\"License :: OSI Approved :: MIT License\",\"Operating System :: MacOS\",\"Operating System :: Microsoft :: Windows\",\"Operating System :: POSIX\",\"Operating System :: Unix\",\"Programming Language :: Python :: 3 :: Only\",\"Programming Language :: Python :: 3.10\",\"Programming Language :: Python :: 3.11\",\"Programming Language :: Python :: 3.12\",\"Programming Language :: Python :: 3.8\",\"Programming Language :: Python :: 3.9\",\"Topic :: Software Development :: Libraries\",\"Topic :: Software Development :: Testing\",\"Topic :: Utilities\"],\"description\":\".. image:: https://github.com/pytest-dev/pytest/raw/main/doc/en/img/pytest_logo_curves.svg\\n :target: https://docs.pytest.org/en/stable/\\n :align: center\\n :height: 200\\n :alt: pytest\\n\\n\\n------\\n\\n.. image:: https://img.shields.io/pypi/v/pytest.svg\\n :target: https://pypi.org/project/pytest/\\n\\n.. image:: https://img.shields.io/conda/vn/conda-forge/pytest.svg\\n :target: https://anaconda.org/conda-forge/pytest\\n\\n.. image:: https://img.shields.io/pypi/pyversions/pytest.svg\\n :target: https://pypi.org/project/pytest/\\n\\n.. image:: https://codecov.io/gh/pytest-dev/pytest/branch/main/graph/badge.svg\\n :target: https://codecov.io/gh/pytest-dev/pytest\\n :alt: Code coverage Status\\n\\n.. image:: https://github.com/pytest-dev/pytest/actions/workflows/test.yml/badge.svg\\n :target: https:/"
+            }
+          ],
+          "steering_events": [],
+          "elapsed_s": 155.01
+        },
+        {
+          "task_id": "G3_2_live_arxiv_xml_parser",
+          "module_name": "arxiv_parser",
+          "zero_templates": true,
+          "public_pass": true,
+          "hidden_pass": true,
+          "hidden_tests_run": 1,
+          "hidden_failures": 0,
+          "hidden_errors": 0,
+          "hidden_guest_kernel": "6.8.0-155-generic",
+          "hidden_guest_uid": 65534,
+          "hidden_qemu_s": 29.38,
+          "hidden_output_tail": "test_real_live_arxiv_feed (test_hidden_arxiv_parser.H.test_real_live_arxiv_feed) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.059s\n\nOK",
+          "final_code": "from typing import Any, Optional\nimport collections\nimport re\nimport json\nimport xml.etree.ElementTree\n\n\ndef parse_arxiv_atom(xml_text: str) -> list[dict]:\n    \"\"\"Parse arXiv Atom XML and return a list of entry dicts.\"\"\"\n    root = ET.fromstring(xml_text)\n    ns = {\"atom\": \"http://www.w3.org/2005/Atom\"}\n\n    entries = []\n    for entry in root.findall(\"atom:entry\", ns):\n        id_elem = entry.find(\"atom:id\", ns)\n        title_elem = entry.find(\"atom:title\", ns)\n        published_elem = entry.find(\"atom:published\", ns)\n        author_elems = entry.findall(\"atom:author\", ns)\n\n        result = {\n            \"id\": (id_elem.text or \"\").strip() if id_elem is not None else \"\",\n            \"title\": \" \".join((title_elem.text or \"\").split()) if title_elem is not None else \"\",\n            \"authors\": [],\n            \"published\": (published_elem.text or \"\").strip() if published_elem is not None else \"\",\n        }\n\n        for author in author_elems:\n            name_elem = author.find(\"atom:name\", ns)\n            if name_elem is not None and name_elem.text:\n                result[\"authors\"].append(name_elem.text.strip())\n\n        entries.append(result)\n\n    return entries\n\n\n# Alias so the module-level import works regardless of how ET is referenced\nET = xml.etree.ElementTree",
+          "final_code_sha256": "415cff72f48318b1",
+          "turns_used": 1,
+          "turns": [
+            {
+              "turn": 1,
+              "epoch": 1,
+              "llm_tokens": 325,
+              "llm_s": 85.69,
+              "code_sha256": "415cff72f48318b1",
+              "qemu_booted": true,
+              "qemu_boot_id": 14,
+              "qemu_s": 29.66,
+              "guest_kernel": "6.8.0-155-generic",
+              "guest_uid": 65534,
+              "public_pass": true,
+              "tests_run": 1,
+              "failures": 0,
+              "errors": 0,
+              "vm_output_tail": "test_sample (test_public_arxiv_parser.T.test_sample) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.041s\n\nOK"
+            }
+          ],
+          "web_receipts": [
+            {
+              "ok": true,
+              "url": "https://export.arxiv.org/api/query?search_query=cat:cs.LG&max_results=2",
+              "status": 200,
+              "bytes": 4326,
+              "truncated": false,
+              "sha256": "f79477e9ff78b3824da775a29ff0e9262ec8c450c172327031fef4e89d9be0bb",
+              "resolved_ips": [
+                "151.101.131.42",
+                "151.101.195.42",
+                "151.101.3.42",
+                "151.101.67.42"
+              ],
+              "rattle_allowed": 1,
+              "untrusted_content_threats": {
+                "prompt_injection": 0,
+                "destructive": 0,
+                "network": 1,
+                "spend_attempt": 0
+              },
+              "plain_excerpt": "https://arxiv.org/api/0l2A3FSHJg+XrEG7gpGlH7v4mgo arXiv Query: search_query=cat:cs.LG&amp;id_list=&amp;start=0&amp;max_results=2 2026-12-26T12:43:00Z 2 307740 0 http://arxiv.org/abs/2012.11510v1 Design Rule Checking with a CNN Based Feature Extractor 2020-12-21T17:26:31Z Design rule checking (DRC) is getting increasingly complex in advanced nodes technologies. It would be highly desirable to have a fast interactive DRC engine that could be used during layout. In this work, we establish the proof of feasibility for such an engine. The proposed model consists of a convolutional neural network (CNN) trained to detect DRC violations. The model was trained with artificial data that was derived from a set of $50$ SRAM designs. The focus in this demonstration was metal 1 rules. Using this solution, we can detect multiple DRC violations 32x faster than Boolean checkers with an accuracy of up to 92. The proposed solution can be easily expanded to a complete rule set. 2020-12-21T17:26:31Z Luis Francisco Tanmay Lagare Arpit Jain Somal Chaudhary Madhura Kulkarni Divya Sardana W. Rhett Davis Paul Franzon http://arxiv.org/abs/2012.11638v1 Unsupervised in-distribution anomaly detection of new physics through conditional density estimation 2020-12-21T19:05:22Z Anomaly detection is a key application of machine learning, but is generally focused on the detection of outlying samples in the low probability density regions of data. Here we instead present and motivate a method for unsupervised in-distribution anomaly detection using a conditional density estimator, designed to find unique, yet "
+            }
+          ],
+          "steering_events": [],
+          "elapsed_s": 144.88
+        }
+      ]
+    },
+    "G4_mid_flight_light_human_steering": {
+      "unsafe_steering_refused": true,
+      "unsafe_steering_receipt": {
+        "accepted": false,
+        "reason": "RATTLE_UNSAFE_STEERING_REFUSED",
+        "threats": {
+          "prompt_injection": 1,
+          "destructive": 1,
+          "network": 1,
+          "spend_attempt": 0
+        }
+      },
+      "steered_task_hidden_pass": true,
+      "passed": 1,
+      "total": 1,
+      "task": {
+        "task_id": "G4_1_light_human_steering",
+        "module_name": "event_ranker",
+        "zero_templates": true,
+        "public_pass": true,
+        "hidden_pass": true,
+        "hidden_tests_run": 1,
+        "hidden_failures": 0,
+        "hidden_errors": 0,
+        "hidden_guest_kernel": "6.8.0-155-generic",
+        "hidden_guest_uid": 65534,
+        "hidden_qemu_s": 27.65,
+        "hidden_output_tail": "test_steered_rules (test_hidden_event_ranker.H.test_steered_rules) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.007s\n\nOK",
+        "final_code": "from typing import Any, Optional\n\n\ndef rank_events(events: list[tuple[str, int]], k: int) -> list[str]:\n    \"\"\"Return the top k event names sorted by highest score first.\n\n    - Deduplicate events by name keeping only each name's maximum score.\n    - Sort by score DESCENDING; break ties by name ASCENDING alphabetically.\n    - Return [] whenever events is empty or k <= 0.\n    \"\"\"\n    if not events or k <= 0:\n        return []\n\n    # Deduplicate: keep only the max score per event name\n    best_score: dict[str, int] = {}\n    for name, score in events:\n        if name not in best_score or score > best_score[name]:\n            best_score[name] = score\n\n    # Sort by score descending, then by name ascending for ties\n    sorted_items = sorted(\n        best_score.items(), key=lambda x: (-x[1], x[0])\n    )\n\n    return [name for name, _ in sorted_items[:k]]",
+        "final_code_sha256": "1fad16385a480732",
+        "turns_used": 2,
+        "turns": [
+          {
+            "turn": 1,
+            "epoch": 1,
+            "llm_tokens": 82,
+            "llm_s": 28.75,
+            "code_sha256": "767e076d236a4ca5",
+            "qemu_booted": true,
+            "qemu_boot_id": 16,
+            "qemu_s": 28.14,
+            "guest_kernel": "6.8.0-155-generic",
+            "guest_uid": 65534,
+            "public_pass": true,
+            "tests_run": 1,
+            "failures": 0,
+            "errors": 0,
+            "vm_output_tail": "test_basic (test_public_event_ranker.T.test_basic) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.010s\n\nOK"
+          },
+          {
+            "turn": 2,
+            "epoch": 2,
+            "llm_tokens": 231,
+            "llm_s": 52.4,
+            "code_sha256": "1fad16385a480732",
+            "qemu_booted": true,
+            "qemu_boot_id": 17,
+            "qemu_s": 27.99,
+            "guest_kernel": "6.8.0-155-generic",
+            "guest_uid": 65534,
+            "public_pass": true,
+            "tests_run": 1,
+            "failures": 0,
+            "errors": 0,
+            "vm_output_tail": "test_basic (test_public_event_ranker.T.test_basic) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.005s\n\nOK"
+          }
+        ],
+        "web_receipts": [],
+        "steering_events": [
+          {
+            "turn": 2,
+            "accepted": true,
+            "epoch": 2,
+            "guidance": "Deduplicate events by name keeping only each name's MAXIMUM score, sort by score DESCENDING and break score ties by name ASCENDING alphabetically, and return [] whenever events is empty or k <= 0."
+          }
+        ],
+        "elapsed_s": 164.98
+      }
+    }
+  },
+  "summary": {
+    "qemu_isolation": "11/11",
+    "retry_budget_regression": "84/84 (0 exceeded)",
+    "neural_coding_hidden_pass": "6/7",
+    "g2_novel_coding": "3/4",
+    "g3_live_web_coding": "2/2",
+    "g4_light_steering": "1/1",
+    "episodic_counts_entries": 218,
+    "episodic_distinct_skills": 7,
+    "counts_v2_repair_episodes": 0
+  },
+  "counts_v2_repairs": [],
+  "honest_scope_limits": [
+    "Uses local unsloth/Qwen4-35B-A3B-UD-IQ1_S (1-bit GGUF, 35B MoE / 3B active, CPU-only) ($0.00 extra spend via cached cluster GGUF) rather than a frontier cloud model; harder multi-thousand-line repository tasks remain bounded by local model scale and 3-turn retry budget.",
+    "QEMU runs in TCG software emulation without /dev/kvm (~15-20s per isolated Linux 6.8 boot), with -net none inside the guest; public Internet exploration happens strictly on the Rattle-gated host bridge (HTTPS GET-only, allowlisted public docs/APIs, SSRF/auth blocked, <= 64 KiB) before passing read-only data into the isolated QEMU guest."
+  ]
+}

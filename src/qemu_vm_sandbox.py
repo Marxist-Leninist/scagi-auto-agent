@@ -115,7 +115,13 @@ class QemuVmSandbox:
                 "isolation_mode": info["mode"],
             }
 
-        with tempfile.TemporaryDirectory(dir="/var/tmp" if Path("/var/tmp").is_dir() else None, prefix="scagi_qjob_") as td:
+        _env_tmp = os.environ.get("SCAGI_QEMU_TMPDIR", "").strip()
+        if _env_tmp:
+            Path(_env_tmp).mkdir(parents=True, exist_ok=True)
+            _tmp_dir = _env_tmp
+        else:
+            _tmp_dir = "/var/tmp" if Path("/var/tmp").is_dir() else None
+        with tempfile.TemporaryDirectory(dir=_tmp_dir, prefix="scagi_qjob_") as td:
             ovl = Path(td) / "ovl"
             work = ovl / "work"
             work.mkdir(parents=True, exist_ok=True)

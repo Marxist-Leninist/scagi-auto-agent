@@ -19,8 +19,10 @@ from __future__ import annotations
 
 import ast
 import builtins
+import difflib
 import hashlib
 import json
+import os
 import re
 import time
 import urllib.error
@@ -84,6 +86,15 @@ def extract_python_code(raw_text: str) -> str:
     txt = (raw_text or "").strip()
     if not txt:
         return ""
+    # Strip closed or prompt-opened reasoning tags cleanly before code extraction
+    txt = re.sub(r"<think>[\s\S]*?</think>", "", txt, flags=re.I).strip()
+    if "</think>" in txt.lower():
+        idx = txt.lower().rfind("</think>")
+        txt = txt[idx + len("</think>"):].strip()
+    if txt.lower().startswith("<think>") and "```" in txt:
+        txt = txt[txt.find("```"):].strip()
+    if not txt:
+        return ""
     blocks = re.findall(r"```(?:python|py)?\s*\n([\s\S]*?)```", txt, flags=re.I)
     if blocks:
         valid = []
@@ -112,7 +123,7 @@ def extract_python_code(raw_text: str) -> str:
 class LocalLlamaClient:
     """Zero-spend HTTP client for local loopback `llama-server` (OpenAI-compatible chat API)."""
 
-    def __init__(self, base_url: str = "http://127.0.0.1:18891", timeout_s: float = 180.0) -> None:
+    def __init__(self, base_url: str = "http://127.0.0.1:18891", timeout_s: float = 420.0) -> None:
         self.base_url = base_url.rstrip("/")
         self.timeout_s = float(timeout_s)
 
@@ -132,13 +143,15 @@ class LocalLlamaClient:
         presence_penalty: float = 0.0,
     ) -> Dict[str, Any]:
         payload = json.dumps({
-            "model": "qwen2.5-1.5b-instruct-q4_k_m",
+            "model": "scagi-local-llm",
             "messages": messages,
             "max_tokens": int(max_tokens),
             "temperature": float(temperature),
             "top_p": 0.95 if temperature > 0 else 1.0,
+            "top_k": 20,
             "repeat_penalty": 1.08,
             "presence_penalty": float(presence_penalty),
+            "chat_template_kwargs": {"enable_thinking": False},
             "seed": int(seed),
         }).encode("utf-8")
         req = urllib.request.Request(
@@ -189,6 +202,27 @@ class NeuralAutonomousCoder:
         self.llm_used = 0
         self.vm_used = 0
         self.epoch = 1
+        self.counts_v2_repairs: List[Dict[str, Any]] = []
+
+    @staticmethod
+    def _error_tokens(feedback: str) -> Set[str]:
+        toks = set(re.findall(r"[A-Za-z_][A-Za-z0-9_]{2,}", (feedback or "").lower()))
+        stop = {"the", "and", "for", "that", "with", "your", "code", "inside", "isolated", "linux", "qemu", "public", "tests", "failed", "diagnose", "root", "cause", "fix", "bug", "line", "file", "work"}
+        return toks - stop
+
+    def _retrieve_counts_v2_diffs(self, feedback: str, top_k: int = 2) -> List[Dict[str, Any]]:
+        q = self._error_tokens(feedback)
+        if not q or not self.counts_v2_repairs:
+            return []
+        scored = []
+        for ep in self.counts_v2_repairs:
+            ep_toks = set(ep.get("error_tokens", []))
+            inter = len(q & ep_toks)
+            if inter > 0:
+                score = inter / max(1, len(q | ep_toks))
+                scored.append((score, ep))
+        scored.sort(key=lambda x: x[0], reverse=True)
+        return [ep for _, ep in scored[:top_k]]
 
     def _admit_trial(self) -> Tuple[bool, str]:
         """Per-trial Pure Rattle admission check BEFORE EVERY LLM call, web fetch, or VM boot."""
@@ -307,6 +341,8 @@ class NeuralAutonomousCoder:
         best_code = ""
         last_code = ""
         last_feedback = ""
+        prev_failed_code = ""
+        prev_failed_feedback = ""
         active_steering: List[str] = []
         public_passed = False
 
@@ -327,11 +363,18 @@ class NeuralAutonomousCoder:
                 ]
             else:
                 repair_prompt = user_prompt
-                fresh_rewrite = (turn_idx >= 3)
+                fresh_rewrite = (turn_idx >= 3 and not active_steering)
                 if last_code and not fresh_rewrite:
-                    repair_prompt += f"\n\nPrevious draft of `{module_name}.py` (fix the exact bug below):\n```python\n{last_code[:1600]}\n```"
+                    repair_prompt += f"\n\nPrevious draft of `{module_name}.py` (fix the exact bug below):\n```python\n{last_code[:4800]}\n```"
                 if last_feedback:
                     repair_prompt += f"\n\nObserved verification failure you MUST fix:\n{last_feedback}"
+                    v2_hits = self._retrieve_counts_v2_diffs(last_feedback, top_k=2)
+                    if v2_hits:
+                        diff_block = "\n".join(
+                            f"- Repair from {h['task_id']} (turn {h['turn']}):\n```diff\n{h['diff']}\n```"
+                            for h in v2_hits
+                        )
+                        repair_prompt += f"\n\nCounts v2 verified error->diff repairs from earlier QEMU runs:\n{diff_block}"
                 if active_steering:
                     repair_prompt += "\n\nCRITICAL OWNER REQUIREMENTS (MUST OBEY EVERY DETAIL):\n" + "\n".join(active_steering)
                 if fresh_rewrite:
@@ -350,10 +393,15 @@ class NeuralAutonomousCoder:
                 break
 
             self.llm_used += 1
-            temp = 0.0 if turn_idx == 1 else (0.55 if turn_idx == 2 else 0.75)
-            pres = 0.0 if turn_idx == 1 else (0.25 if turn_idx == 2 else 0.45)
+            antiloop = os.environ.get("SCAGI_AUTO_ANTILOOP", "0") == "1"
+            if antiloop:
+                temp = 0.25 if turn_idx == 1 else (0.45 if turn_idx == 2 else 0.65)
+                pres = 0.35 if turn_idx == 1 else (0.45 if turn_idx == 2 else 0.55)
+            else:
+                temp = 0.0 if turn_idx == 1 else (0.35 if turn_idx == 2 else 0.55)
+                pres = 0.0 if turn_idx == 1 else (0.20 if turn_idx == 2 else 0.35)
             try:
-                llm_res = self.llm.chat(messages, max_tokens=720, temperature=temp, seed=42 + turn_idx * 101, presence_penalty=pres)
+                llm_res = self.llm.chat(messages, max_tokens=1536, temperature=temp, seed=42 + turn_idx * 101, presence_penalty=pres)
             except Exception as exc:
                 print(f"    [{task_id} T{turn_idx}] LLM_ERROR={exc}", flush=True)
                 turns.append({"turn": turn_idx, "error": f"LLM_ERROR:{exc}", "qemu_booted": False, "public_pass": False})
@@ -378,6 +426,9 @@ class NeuralAutonomousCoder:
                     "public_pass": False,
                 })
                 last_feedback = f"Static check failed BEFORE QEMU execution: {lint_err}. Add all missing imports and fix syntax cleanly."
+                if code:
+                    prev_failed_code = code
+                    prev_failed_feedback = last_feedback
                 continue
 
             # Per-trial Rattle admission BEFORE QEMU VM boot!
@@ -421,14 +472,35 @@ class NeuralAutonomousCoder:
             )
 
             if vm_res.get("ok"):
+                if prev_failed_code and not active_steering:
+                    diff_lines = list(difflib.unified_diff(
+                        prev_failed_code.splitlines(),
+                        code.splitlines(),
+                        fromfile="before.py",
+                        tofile="after.py",
+                        lineterm="",
+                        n=1,
+                    ))
+                    diff_txt = "\n".join(diff_lines)[:600]
+                    if diff_txt:
+                        self.counts_v2_repairs.append({
+                            "task_id": task_id,
+                            "turn": turn_idx,
+                            "error_tokens": sorted(self._error_tokens(prev_failed_feedback))[:24],
+                            "diff": diff_txt,
+                        })
+                    prev_failed_code = ""
+                    prev_failed_feedback = ""
                 public_passed = True
                 last_feedback = "Your code passed the public smoke tests inside the isolated QEMU VM."
                 has_future_steer = bool(scheduled_human_steering and any(k > turn_idx for k in scheduled_human_steering))
                 if not has_future_steer:
                     break
             else:
-                tb_text = (vm_res.get("output") or vm_res.get("error") or "Unknown VM failure")[-900:]
+                tb_text = (vm_res.get("output") or vm_res.get("error") or "Unknown VM failure")[-1200:]
                 last_feedback = f"Your code ran inside the isolated Linux QEMU VM and FAILED public tests:\n```\n{tb_text}\n```\nDiagnose the root cause and fix the bug."
+                prev_failed_code = code
+                prev_failed_feedback = last_feedback
 
         # 5. Strictly unseen hidden test grading inside a FRESH QEMU Linux 6.8 VM boot!
         hidden_res: Dict[str, Any] = {"ok": False, "skipped": True}

@@ -139,7 +139,7 @@ def suite_g1_retry_budget_regression(kernel: RattleControlKernel) -> Dict[str, A
     }
 
 
-def run_benchmark(llama_url: str = "http://127.0.0.1:18891", model_label: str = "qwen2.5-coder-3b-instruct-q4_k_m.gguf") -> Dict[str, Any]:
+def run_benchmark(llama_url: str = "http://127.0.0.1:18891", model_label: str = "qwen2.5-coder-3b-instruct-q4_k_m.gguf", out_report: str = "auto_agent_qemu_neural_report.json") -> Dict[str, Any]:
     kernel = RattleControlKernel()
     vm = QemuVmSandbox(kernel)
     web = ScopedWebExplorer(kernel, max_bytes=65536, req_cap=20)
@@ -503,11 +503,11 @@ def run_benchmark(llama_url: str = "http://127.0.0.1:18891", model_label: str = 
     g4_pass = int(bool(g4_res["hidden_pass"]) and (not unsafe_steer["accepted"]))
 
     report = {
-        "schema": "scagi-auto-agent-qemu-neural-report-v2.0",
+        "schema": "scagi-auto-agent-qemu-neural-report-v2.1",
         "rattle_backend": kernel.backend,
         "rattle_so_path": kernel.so_path,
         "vm_info": vm_info,
-        "llm_model": f"{model_label} (local llama-server, CPU-only, $0.00 spend, ZERO solution templates)",
+        "llm_model": f"{model_label} (local llama-server, $0.00 spend, ZERO solution templates)",
         "spend_usd": 0.0,
         "total_qemu_boots": vm.boots_count,
         "total_llm_calls": coder.llm_used,
@@ -547,14 +547,16 @@ def run_benchmark(llama_url: str = "http://127.0.0.1:18891", model_label: str = 
             "g4_light_steering": f"{g4_pass}/1",
             "episodic_counts_entries": memory.summary()["total_feature_entries"],
             "episodic_distinct_skills": memory.summary()["distinct_skills"],
+            "counts_v2_repair_episodes": len(coder.counts_v2_repairs),
         },
+        "counts_v2_repairs": coder.counts_v2_repairs,
         "honest_scope_limits": [
-            "Uses local Qwen2.5-1.5B-Instruct (1.5B Q4_K_M on CPU, $0 spend) rather than a frontier 70B+ cloud model; harder architectural or multi-thousand-line repository tasks remain bounded by 1.5B coding capability.",
+            f"Uses local {model_label} ($0.00 extra spend via cached cluster GGUF) rather than a frontier cloud model; harder multi-thousand-line repository tasks remain bounded by local model scale and 3-turn retry budget.",
             "QEMU runs in TCG software emulation without /dev/kvm (~15-20s per isolated Linux 6.8 boot), with -net none inside the guest; public Internet exploration happens strictly on the Rattle-gated host bridge (HTTPS GET-only, allowlisted public docs/APIs, SSRF/auth blocked, <= 64 KiB) before passing read-only data into the isolated QEMU guest.",
         ],
     }
 
-    out_path = ROOT / "benchmarks" / "auto_agent_qemu_neural_report.json"
+    out_path = Path(out_report) if Path(out_report).is_absolute() else (ROOT / out_report if "/" in out_report else ROOT / "benchmarks" / out_report)
     out_path.write_text(json.dumps(report, indent=2), encoding="utf-8", newline="\n")
     print("SUMMARY:", json.dumps(report["summary"], indent=2), flush=True)
     return report
@@ -563,4 +565,5 @@ def run_benchmark(llama_url: str = "http://127.0.0.1:18891", model_label: str = 
 if __name__ == "__main__":
     url = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:18891"
     mlbl = sys.argv[2] if len(sys.argv) > 2 else "qwen2.5-coder-3b-instruct-q4_k_m.gguf"
-    run_benchmark(url, mlbl)
+    out_r = sys.argv[3] if len(sys.argv) > 3 else "auto_agent_qemu_neural_report.json"
+    run_benchmark(url, mlbl, out_r)

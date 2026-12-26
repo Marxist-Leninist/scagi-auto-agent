@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>ScAGI-AutoAgent v2.0 — Real QEMU Linux 6.8 VM, Neural Coder, Web Explorer &amp; Pure Rattle Control Plane</title>
+<title>ScAGI-AutoAgent v2.1 — Real QEMU Linux 6.8 VM, 30B/35B-A3B MoE Neural Coder (1-bit &amp; 4-bit), Web Explorer &amp; Pure Rattle</title>
 <style>
   :root {
     --bg: #070b14;
@@ -180,21 +180,23 @@
 <body>
 <div class="wrap">
   <div class="hero">
-    <div class="eyebrow">Pure Rattle v2.0 Proved Control Plane · Zero --unproved · 16/16 Mutants · Real QEMU Linux 6.8 VM + Local Neural Coder + Scoped Public Web</div>
-    <h1>ScAGI-AutoAgent v2.0 — Always-On Autonomous Mission Control</h1>
+    <div class="eyebrow">Pure Rattle v2.0 Proved Control Plane · Zero --unproved · 16/16 Mutants · Real QEMU Linux 6.8 VM + v2.1 1-bit &amp; 4-bit 30B/35B MoE Coder</div>
+    <h1>ScAGI-AutoAgent v2.1 — Always-On Autonomous Mission Control</h1>
     <p class="subtitle">
       A durable, self-directing autonomous agent combining a formally proved Pure Rattle (<code>-O3 --no-fallback</code>, 17 C exports, 0 <code>--unproved</code>)
       control plane, a real separate-kernel <strong>QEMU Linux 6.8 VM sandbox</strong> (<code>-net none</code>, zero host FS, <code>uid=65534</code>),
       Rattle-gated read-only public Internet exploration (<code>pypi.org</code>, <code>export.arxiv.org</code>, <code>docs.python.org</code>, <code>api.github.com</code>),
-      zero-template local neural coding (<code>Qwen2.5-Coder-3B-Instruct</code> vs <code>Qwen2.5-1.5B-Instruct</code> at <code>$0.00</code> spend),
+      zero-template local neural coding (4-model QEMU progression: <code>1.5B</code> 1/7 &rarr; <code>Coder-3B</code> 2/7 &rarr; 1-bit <code>Qwen4-35B-A3B-UD-IQ1_S</code> 6/7 CPU-only &amp; 4-bit <code>Qwen3-30B-A3B Q4_K_M</code> 7/7 pub / 6/7 hid at <code>$0.00</code> extra spend),
       SHA-256 hash-chained WAL crash recovery, and immediate live mid-flight human light steering.
     </p>
     <div class="links">
-      <a href="https://github.com/Marxist-Leninist/scagi-auto-agent" target="_blank" rel="noopener">GitHub Repo &amp; Release v2.0</a>
+      <a href="https://github.com/Marxist-Leninist/scagi-auto-agent" target="_blank" rel="noopener">GitHub Repo &amp; Release v2.1</a>
       <a href="https://huggingface.co/ScAGI/scagi-auto-agent" target="_blank" rel="noopener">Hugging Face Artifacts</a>
       <a href="assets/auto_agent_rattle_receipt.json" target="_blank" rel="noopener">Rattle v2.0 Proof JSON</a>
-      <a href="assets/auto_agent_qemu_neural_report.json" target="_blank" rel="noopener">QEMU + Qwen-Coder-3B JSON</a>
-      <a href="assets/auto_agent_qemu_neural_baseline_1p5b.json" target="_blank" rel="noopener">1.5B Baseline JSON</a>
+      <a href="assets/auto_agent_qemu_neural_report.json" target="_blank" rel="noopener">v2.1 Qwen3-30B Q4_K_M (6/7) JSON</a>
+      <a href="assets/auto_agent_qemu_neural_v21_qwen4_1bit.json" target="_blank" rel="noopener">v2.1 Qwen4-35B 1-bit (6/7) JSON</a>
+      <a href="assets/auto_agent_qemu_neural_baseline_3b.json" target="_blank" rel="noopener">v2.0 Coder-3B (2/7) JSON</a>
+      <a href="assets/auto_agent_qemu_neural_baseline_1p5b.json" target="_blank" rel="noopener">v2.0 1.5B (1/7) JSON</a>
       <a href="assets/auto_agent_benchmark_report.json" target="_blank" rel="noopener">Always-On Daemon JSON</a>
       <a href="assets/auto_agent_vm_web_report.json" target="_blank" rel="noopener">unshare + Web JSON</a>
       <a href="assets/rattle_parity_vectors.json" target="_blank" rel="noopener">1,504 Parity Vectors</a>
@@ -236,8 +238,8 @@
     </div>
     <div class="kpi">
       <div class="lbl">Zero-Template Neural + Web</div>
-      <div class="val c-violet">3/7 Pub · 2/7 Hid</div>
-      <div class="sub">Qwen2.5-Coder-3B in QEMU (vs 1.5B 1/7) · live arXiv T3 debug + G4 steer PASS</div>
+      <div class="val c-green">7/7 Pub · 6/7 Hid</div>
+      <div class="sub">Qwen3-30B Q4_K_M (7/7 pub, 6/7 hid) &amp; 1-bit Qwen4-35B CPU (6/7) vs v2.0 3B (2/7)</div>
     </div>
   </div>
 
@@ -350,7 +352,9 @@
           <tr><td><strong>F3. Template Synth Baseline</strong></td><td class="c-green"><strong>5 / 5 Hidden PASS</strong></td><td>v1.1 deterministic algorithm blueprints inside Linux <code>unshare</code> sandbox (preserved for reference)</td></tr>
           <tr><td><strong>G0. Real QEMU Linux 6.8 VM</strong></td><td class="c-green"><strong>11 / 11 PASS</strong></td><td>Separate guest kernel <code>6.8.0-155-generic</code> vs host <code>6.8.0-107</code>, <code>uid=65534</code>, <code>-net none</code>, 0 host FS, CPU bomb killed</td></tr>
           <tr><td><strong>G1. Retry-Budget Regression</strong></td><td class="c-green"><strong>84 / 84 (0 exceed)</strong></td><td>Per-attempt Rattle admission re-check (credit: peer <code>dot-counts-independent</code>) + formal <code>auto_check_neural_trial_admission</code></td></tr>
-          <tr><td><strong>G2–G4. Zero-Template Neural</strong></td><td class="c-violet"><strong>Coder-3B: 3/7 Pub, 2/7 Hid</strong></td><td>Real <code>Qwen2.5-Coder-3B-Instruct</code> in 23 QEMU boots ($0 spend, 0 templates): <code>G2_4</code> T1 public PASS, <code>G3_2</code> live arXiv Atom XML self-debugged T3 hidden PASS, <code>G4_1</code> unsafe injection refused + light human steering hidden PASS (vs <code>1.5B</code> baseline 1/7)</td></tr>
+          <tr><td><strong>G2–G4. v2.0 Baselines (CPU)</strong></td><td class="c-amber"><strong>1.5B: 1/7 · 3B: 2/7 Hid</strong></td><td>Frozen v2.0 zero-template baselines in 23 QEMU boots each: <code>Qwen2.5-1.5B</code> (1/7: G4 only) and <code>Qwen2.5-Coder-3B</code> (3/7 pub, 2/7 hid: G3_2 live arXiv + G4 steer)</td></tr>
+          <tr><td><strong>G2–G4. v2.1 Qwen4-35B 1-bit</strong></td><td class="c-green"><strong>6/7 Pub · 6/7 Hid</strong></td><td><code>unsloth/Qwen4-35B-A3B-UD-IQ1_S</code> (1-bit GGUF, CPU-only, 18 QEMU boots, 10 LLM calls): T1 hidden PASS on <code>G2_2</code>, <code>G2_3</code>, <code>G2_4</code>, live PyPI <code>G3_1</code>, live arXiv <code>G3_2</code> &amp; <code>G4_1</code> steer; missed <code>G2_1</code></td></tr>
+          <tr><td><strong>G2–G4. v2.1 Qwen3-30B Q4_K_M</strong></td><td class="c-green"><strong>7/7 Pub · 6/7 Hid</strong></td><td><code>Qwen3-30B-A3B-Instruct-2507 Q4_K_M</code> (4-bit GGUF, 17 QEMU boots, 8 LLM calls): 7/7 T1 public PASS &amp; 6/7 hidden PASS (<code>G2</code> 3/4, <code>G3</code> 2/2, <code>G4</code> 1/1); missed 1 hidden unary-minus edge case in <code>G2_1</code></td></tr>
         </tbody>
       </table>
     </div>
@@ -381,9 +385,7 @@
     monotonic fencing epochs, contiguous WAL crash-recovery idempotency, overflow-free zero-spend cap, risk-tier approval gate,
     per-trial neural/web/VM budget admission, read-only HTTPS/SSRF web egress, and QEMU separate-kernel/<code>-net none</code>/non-root preconditions).
     Suite G runs <strong>100% zero-template local neural coding</strong> inside real separate-kernel QEMU Linux 6.8 VMs at <code>$0.00</code> spend:
-    we report exact unfiltered hidden-test pass rates honestly (<code>Qwen2.5-1.5B</code> general baseline: 1/7; <code>Qwen2.5-Coder-3B</code>: 3/7 public, 2/7 hidden —
-    succeeding on live arXiv Atom XML self-debugging and mid-flight human-steered event ranking, while honestly showing the empirical ceiling of a 3B CPU model
-    on 3-turn recursive-descent parsing, LRU+TTL cache, and semver). Rattle proves the control plane and isolation preconditions, not QEMU emulator internals or neural accuracy.
+    we report exact unfiltered hidden-test pass rates honestly across all 4 frozen-test models (<code>Qwen2.5-1.5B</code>: 1/7; <code>Qwen2.5-Coder-3B</code>: 2/7; v2.1 1-bit <code>Qwen4-35B-A3B-UD-IQ1_S</code> CPU-only: <strong>6/7 public, 6/7 hidden</strong>; v2.1 4-bit <code>Qwen3-30B-A3B Q4_K_M</code>: <strong>7/7 public, 6/7 hidden</strong> — solving LRU+TTL cache, SemVer 2.0 resolver, multi-file bug hunt, live PyPI &amp; live arXiv Atom XML parsing, and human steering on Turn 1, while honestly failing 1 unary-minus recursive-descent edge case in <code>G2_1</code>). Online Counts v2 recorded 0 repair transitions because all 6 solved tasks passed Turn 1. Rattle proves the control plane and isolation preconditions, not QEMU emulator internals or neural accuracy.
   </div>
 </div>
 

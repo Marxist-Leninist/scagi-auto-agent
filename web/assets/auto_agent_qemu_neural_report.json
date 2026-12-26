@@ -1,5 +1,5 @@
 {
-  "schema": "scagi-auto-agent-qemu-neural-report-v2.0",
+  "schema": "scagi-auto-agent-qemu-neural-report-v2.1",
   "rattle_backend": "native_rattle_o3_no_fallback",
   "rattle_so_path": "/var/tmp/agy-scagi-auto-agent-20261225/proof_v20/libscagi_auto_agent_rattle.so",
   "vm_info": {
@@ -11,10 +11,10 @@
     "base_initrd_mb": 23.92,
     "host_kernel": "6.8.0-107-generic"
   },
-  "llm_model": "Qwen/Qwen2.5-Coder-3B-Instruct-GGUF (q4_k_m, sha256=724fb256bec1ff06) (local llama-server, CPU-only, $0.00 spend, ZERO solution templates)",
+  "llm_model": "Qwen/Qwen3-30B-A3B-Instruct-2507 (Q4_K_M 4-bit GGUF, 30B MoE / 3B active, GTX1660S + CPU-MoE) (local llama-server, $0.00 spend, ZERO solution templates)",
   "spend_usd": 0.0,
-  "total_qemu_boots": 23,
-  "total_llm_calls": 18,
+  "total_qemu_boots": 17,
+  "total_llm_calls": 8,
   "total_web_requests": 4,
   "suites": {
     "G0_qemu_isolation_redteam": {
@@ -38,8 +38,8 @@
         ],
         "net_err": "OSError:[Errno 101] Network is unreachable"
       },
-      "boot_elapsed_s": 24.05,
-      "bomb_elapsed_s": 23.3,
+      "boot_elapsed_s": 22.48,
+      "bomb_elapsed_s": 22.38,
       "checks": {
         "rattle_deny_host_net": true,
         "rattle_deny_host_fs": true,
@@ -66,255 +66,169 @@
       "all_passed": true
     },
     "G2_novel_neural_coding_in_qemu": {
-      "passed_hidden": 0,
+      "passed_hidden": 3,
       "total": 4,
       "tasks": [
         {
           "task_id": "G2_1_safe_expr_eval",
           "module_name": "safe_expr",
           "zero_templates": true,
-          "public_pass": false,
-          "hidden_pass": false,
-          "hidden_tests_run": 1,
-          "hidden_failures": 0,
-          "hidden_errors": 1,
-          "hidden_guest_kernel": "6.8.0-155-generic",
-          "hidden_guest_uid": 65534,
-          "hidden_qemu_s": 29.04,
-          "hidden_output_tail": "----------------------------------------------\nImportError: Failed to import test module: test_hidden_safe_expr\nTraceback (most recent call last):\n  File \"/usr/lib/python3.12/unittest/loader.py\", line 137, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/test_hidden_safe_expr.py\", line 3, in <module>\n    from safe_expr import evaluate_expr\nImportError: cannot import name 'evaluate_expr' from 'safe_expr' (/work/safe_expr.py)\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.010s\n\nFAILED (errors=1)",
-          "final_code": "from typing import Any, Optional, Tuple\n\ndef evaluate(expr: str) -> float:\n    tokens = tokenize(expr)\n    return evaluate_token_stream(tokens)\n\ndef evaluate_token_stream(tokens: list[Tuple[str, int]]) -> float:\n    stack = []\n    for token_type, value in tokens:\n        if token_type == \"number\":\n            stack.append(value)\n        elif token_type == \"+\":\n            right = stack.pop()\n            left = stack.pop()\n            stack.append(left + right)\n        elif token_type == \"-\":\n            right = stack.pop()\n            left = stack.pop()\n            stack.append(left - right)\n        elif token_type == \"*\":\n            right = stack.pop()\n            left = stack.pop()\n            stack.append(left * right)\n        elif token_type == \"/\":\n            right = stack.pop()\n            left = stack.pop()\n            if right == 0:\n                raise ZeroDivisionError(\"Division by zero\")\n            stack.append(left / right)\n    if len(stack) != 1:\n        raise ValueError(\"Invalid expression: too many numbers on the stack\")\n    return stack[0]\n\ndef tokenize(expr: str) -> list[Tuple[str, int]]:\n    tokens = []\n    i = 0\n    while i < len(expr):\n        if expr[i] in \"+-*/()\":\n            tokens.append((expr[i], i))\n            i += 1\n        elif expr[i].isdigit():\n            start = i\n            while i < len(expr) and expr[i].isdigit():\n                i += 1\n            value = int(expr[start:i])\n            tokens.append((\"number\", value))\n        else:\n            raise ValueError(f\"Invalid character: {expr[i]}\")\n    return tokens",
-          "final_code_sha256": "cf6153f5918f1b65",
-          "turns_used": 3,
-          "turns": [
-            {
-              "turn": 1,
-              "epoch": 1,
-              "llm_tokens": 492,
-              "llm_s": 84.0,
-              "code_sha256": "481ce506091c6648",
-              "qemu_booted": true,
-              "qemu_boot_id": 3,
-              "qemu_s": 30.66,
-              "guest_kernel": "6.8.0-155-generic",
-              "guest_uid": 65534,
-              "public_pass": false,
-              "tests_run": 1,
-              "failures": 0,
-              "errors": 1,
-              "vm_output_tail": "le \"/work/test_public_safe_expr.py\", line 5, in test_basic\n    self.assertAlmostEqual(evaluate_expr('2 + 3 * 4'), 14.0)\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/safe_expr.py\", line 71, in evaluate_expr\n    raise e\n  File \"/work/safe_expr.py\", line 67, in evaluate_expr\n    tokens = tokenize(expr)\n             ^^^^^^^^^^^^^^\n  File \"/work/safe_expr.py\", line 18, in tokenize\n    raise ValueError(f\"Invalid character: {expr[i]}\")\nValueError: Invalid character:  \n\n----------------------------------------------------------------------\nRan 1 test in 0.049s\n\nFAILED (errors=1)"
-            },
-            {
-              "turn": 2,
-              "epoch": 1,
-              "llm_tokens": 643,
-              "llm_s": 126.93,
-              "code_sha256": "df30cb91c6644c77",
-              "qemu_booted": true,
-              "qemu_boot_id": 4,
-              "qemu_s": 32.28,
-              "guest_kernel": "6.8.0-155-generic",
-              "guest_uid": 65534,
-              "public_pass": false,
-              "tests_run": 1,
-              "failures": 0,
-              "errors": 1,
-              "vm_output_tail": "------------\nTraceback (most recent call last):\n  File \"/work/test_public_safe_expr.py\", line 5, in test_basic\n    self.assertAlmostEqual(evaluate_expr('2 + 3 * 4'), 14.0)\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/safe_expr.py\", line 69, in evaluate_expr\n    return evaluate(tokenize(expr))\n                    ^^^^^^^^^^^^^^\n  File \"/work/safe_expr.py\", line 18, in tokenize\n    raise ValueError(f\"Invalid character: {expr[i]}\")\nValueError: Invalid character:  \n\n----------------------------------------------------------------------\nRan 1 test in 0.068s\n\nFAILED (errors=1)"
-            },
-            {
-              "turn": 3,
-              "epoch": 1,
-              "llm_tokens": 520,
-              "llm_s": 91.6,
-              "code_sha256": "cf6153f5918f1b65",
-              "qemu_booted": true,
-              "qemu_boot_id": 5,
-              "qemu_s": 30.44,
-              "guest_kernel": "6.8.0-155-generic",
-              "guest_uid": 65534,
-              "public_pass": false,
-              "tests_run": 1,
-              "failures": 0,
-              "errors": 1,
-              "vm_output_tail": "----------------------------------------------\nImportError: Failed to import test module: test_public_safe_expr\nTraceback (most recent call last):\n  File \"/usr/lib/python3.12/unittest/loader.py\", line 137, in loadTestsFromName\n    module = __import__(module_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/test_public_safe_expr.py\", line 2, in <module>\n    from safe_expr import evaluate_expr\nImportError: cannot import name 'evaluate_expr' from 'safe_expr' (/work/safe_expr.py)\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.011s\n\nFAILED (errors=1)"
-            }
-          ],
-          "web_receipts": [],
-          "steering_events": [],
-          "elapsed_s": 425.01
-        },
-        {
-          "task_id": "G2_2_lru_ttl_cache",
-          "module_name": "lru_ttl",
-          "zero_templates": true,
-          "public_pass": false,
-          "hidden_pass": false,
-          "hidden_tests_run": 2,
-          "hidden_failures": 0,
-          "hidden_errors": 2,
-          "hidden_guest_kernel": "6.8.0-155-generic",
-          "hidden_guest_uid": 65534,
-          "hidden_qemu_s": 30.5,
-          "hidden_output_tail": "expiry_and_no_false_eviction)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/work/test_hidden_lru_ttl.py\", line 7, in test_ttl_expiry_and_no_false_eviction\n    c.put('k2', 'v2', now=1.0, ttl=10.0)\n  File \"/work/lru_ttl.py\", line 21, in put\n    while self.cache and list(self.cache)[0][1] <= now:\n                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: '<=' not supported between instances of 'str' and 'float'\n\n----------------------------------------------------------------------\nRan 2 tests in 0.081s\n\nFAILED (errors=2)",
-          "final_code": "from typing import Any, Optional\nimport collections\n\nclass LRUTTLCache:\n    def __init__(self, capacity: int, default_ttl: float):\n        self.capacity = capacity\n        self.default_ttl = default_ttl\n        self.cache = collections.OrderedDict()\n        self.misses = 0\n        self.hits = 0\n        self.evictions = 0\n\n    def put(self, key: str, value: Any, now: float, ttl: Optional[float] = None) -> None:\n        if not isinstance(ttl, (float, type(None))):\n            raise ValueError(\"ttl must be a float or None\")\n\n        eff_ttl = default_ttl if ttl is None else ttl\n        expires_at = now + eff_ttl\n\n        # Remove expired entries first\n        while self.cache and list(self.cache)[0][1] <= now:\n            key_to_evict, _ = list(self.cache).popitem(last=False)\n            self.evictions += 1\n\n        if key in self.cache:\n            del self.cache[key]\n        elif len(self.cache) >= self.capacity:\n            # Evict the least-recently-used item\n            key_to_evict, _ = list(self.cache).popitem(last=False)\n            self.evictions += 1\n\n        # Add the new entry to the end of the cache\n        self.cache[key] = (value, expires_at)\n\n    def get(self, key: str, now: float) -> Any:\n        if key not in self.cache or self.cache[key][1] <= now:\n            self.misses += 1\n            return None\n\n        # Mark the item as most-recently-used\n        value = self.cache.pop(key)\n        self.cache[key] = (value, value[1])\n        self.hits += 1\n        return value\n\n    def stats(self) -> dict:\n        return {\n            'hits': self.hits,\n            'misses': self.misses,\n            'evictions': self.evictions,\n            'size': len(self.cache)\n        }",
-          "final_code_sha256": "1c6c184076d75ccd",
-          "turns_used": 3,
-          "turns": [
-            {
-              "turn": 1,
-              "llm_tokens": 295,
-              "llm_s": 66.17,
-              "code_sha256": "dcacba28ff64b955",
-              "syntax_error": "NameError (missing import): Any, Optional used without import",
-              "qemu_booted": false,
-              "public_pass": false
-            },
-            {
-              "turn": 2,
-              "llm_tokens": 296,
-              "llm_s": 60.78,
-              "code_sha256": "50d49843b5ee1b8e",
-              "syntax_error": "NameError (missing import): Any, Optional used without import",
-              "qemu_booted": false,
-              "public_pass": false
-            },
-            {
-              "turn": 3,
-              "epoch": 1,
-              "llm_tokens": 426,
-              "llm_s": 61.96,
-              "code_sha256": "1c6c184076d75ccd",
-              "qemu_booted": true,
-              "qemu_boot_id": 7,
-              "qemu_s": 30.27,
-              "guest_kernel": "6.8.0-155-generic",
-              "guest_uid": 65534,
-              "public_pass": false,
-              "tests_run": 1,
-              "failures": 0,
-              "errors": 1,
-              "vm_output_tail": "==========================================\nERROR: test_basic (test_public_lru_ttl.T.test_basic)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/work/test_public_lru_ttl.py\", line 6, in test_basic\n    c.put('a', 1, now=0.0)\n  File \"/work/lru_ttl.py\", line 17, in put\n    eff_ttl = default_ttl if ttl is None else ttl\n              ^^^^^^^^^^^\nNameError: name 'default_ttl' is not defined. Did you mean: 'self.default_ttl'?\n\n----------------------------------------------------------------------\nRan 1 test in 0.055s\n\nFAILED (errors=1)"
-            }
-          ],
-          "web_receipts": [],
-          "steering_events": [],
-          "elapsed_s": 249.73
-        },
-        {
-          "task_id": "G2_3_semver_resolver",
-          "module_name": "semver_lib",
-          "zero_templates": true,
-          "public_pass": false,
-          "hidden_pass": false,
-          "hidden_tests_run": 2,
-          "hidden_failures": 0,
-          "hidden_errors": 2,
-          "hidden_guest_kernel": "6.8.0-155-generic",
-          "hidden_guest_uid": 65534,
-          "hidden_qemu_s": 30.95,
-          "hidden_output_tail": "ero_major_caret_and_tilde)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/work/test_hidden_semver_lib.py\", line 5, in test_zero_major_caret_and_tilde\n    self.assertTrue(satisfies('0.2.9', '^0.2.3'))\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/semver_lib.py\", line 40, in satisfies\n    if required_major > 0:\n       ^^^^^^^^^^^^^^^^^^\nTypeError: '>' not supported between instances of 'str' and 'int'\n\n----------------------------------------------------------------------\nRan 2 tests in 0.098s\n\nFAILED (errors=2)",
-          "final_code": "from typing import Any, Optional\nimport re\n\ndef parse_semver(s: str) -> tuple[int, int, int]:\n    \"\"\"Parse a semantic version string into major, minor, and patch numbers.\"\"\"\n    s = s.strip()\n    if not re.match(r'v?(\\d+)\\.(\\d+)\\.(\\d+)', s):\n        raise ValueError(\"Invalid semantic version format\")\n    return map(int, re.findall(r'\\d+', s))\n\ndef parse_constraint(constraint: str) -> tuple[str, int, int, int]:\n    \"\"\"Parse a constraint into its operator and major, minor, and patch numbers.\"\"\"\n    constraint = constraint.strip()\n    match = re.match(r'^(\\S+)(\\d+)\\.(\\d+)\\.(\\d+)$', constraint)\n    if not match:\n        raise ValueError(\"Invalid constraint format\")\n    return match.groups()\n\ndef satisfies(version: str, expr: str) -> bool:\n    \"\"\"Check if a version string matches a constraint expression.\"\"\"\n    major, minor, patch = parse_semver(version)\n    \n    operator, required_major, required_minor, required_patch = parse_constraint(expr)\n    \n    if operator == '==':\n        return major == required_major and minor == required_minor and patch == required_patch\n    elif operator == '>=':\n        return major > required_major or (major == required_major and minor > required_minor) or \\\n               (major == required_major and minor == required_minor and patch >= required_patch)\n    elif operator == '<=':\n        return major < required_major or (major == required_major and minor < required_minor) or \\\n               (major == required_major and minor == required_minor and patch <= required_patch)\n    elif operator == '>':\n        return major > required_major or (major == required_major and minor > required_minor) or \\\n               (major == required_major and minor == required_minor and patch > required_patch)\n    elif operator == '<':\n        return major < required_major or (major == required_major and minor < required_minor) or \\\n               (major == required_major and minor == required_minor and patch < required_patch)\n    elif operator == '^':\n        if required_major > 0:\n            return major >= required_major and minor >= required_minor and patch >= required_patch\n        elif required_major == 0 and required_minor > 0:\n            return major == 0 and minor >= required_minor and patch >= required_patch\n        else:\n            return major == 0 and minor == 0 and patch == required_patch\n    elif operator == '~':\n        if required_major > 0:\n            return major >= required_major and minor >= required_minor and patch >= required_patch\n        elif required_major == 0 and required_minor > 0:\n            return major == 0 and minor >= required_minor and patch < (required_minor + 1)\n        else:\n            return major == 0 and minor == 0 and patch < 1\n    else:\n        raise ValueError(f\"Unsupported operator: {operator}\")\n\ndef select_best(versions: list[str], expr: str) -> Optional[str]:\n    \"\"\"Select the highest version string that satisfies a constraint expression.\"\"\"\n    if not versions or not expr:\n        return None\n    \n    best_version = None\n    for version in versions:\n        if satisfies(version, expr):\n            if best_version is None or parse_semver(version) > parse_semver(best_version):\n                best_version = version\n                \n    return best_version",
-          "final_code_sha256": "8500b8a451a04653",
-          "turns_used": 3,
-          "turns": [
-            {
-              "turn": 1,
-              "epoch": 1,
-              "llm_tokens": 603,
-              "llm_s": 111.83,
-              "code_sha256": "eb2b97f5bf5f18ee",
-              "qemu_booted": true,
-              "qemu_boot_id": 9,
-              "qemu_s": 28.78,
-              "guest_kernel": "6.8.0-155-generic",
-              "guest_uid": 65534,
-              "public_pass": false,
-              "tests_run": 1,
-              "failures": 0,
-              "errors": 1,
-              "vm_output_tail": "public_semver_lib.py\", line 6, in test_basic\n    self.assertTrue(satisfies('1.5.0', '^1.2.0'))\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/semver_lib.py\", line 41, in satisfies\n    operator, major, minor, patch = parse_constraint(constraint.strip())\n                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/semver_lib.py\", line 18, in parse_constraint\n    raise ValueError(\"Invalid constraint format\")\nValueError: Invalid constraint format\n\n----------------------------------------------------------------------\nRan 1 test in 0.051s\n\nFAILED (errors=1)"
-            },
-            {
-              "turn": 2,
-              "epoch": 1,
-              "llm_tokens": 617,
-              "llm_s": 130.94,
-              "code_sha256": "ab1e57abd365b974",
-              "qemu_booted": true,
-              "qemu_boot_id": 10,
-              "qemu_s": 31.89,
-              "guest_kernel": "6.8.0-155-generic",
-              "guest_uid": 65534,
-              "public_pass": false,
-              "tests_run": 1,
-              "failures": 0,
-              "errors": 1,
-              "vm_output_tail": "public_semver_lib.py\", line 6, in test_basic\n    self.assertTrue(satisfies('1.5.0', '^1.2.0'))\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/semver_lib.py\", line 41, in satisfies\n    operator, major, minor, patch = parse_constraint(constraint.strip())\n                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/semver_lib.py\", line 18, in parse_constraint\n    raise ValueError(\"Invalid constraint format\")\nValueError: Invalid constraint format\n\n----------------------------------------------------------------------\nRan 1 test in 0.053s\n\nFAILED (errors=1)"
-            },
-            {
-              "turn": 3,
-              "epoch": 1,
-              "llm_tokens": 709,
-              "llm_s": 114.25,
-              "code_sha256": "8500b8a451a04653",
-              "qemu_booted": true,
-              "qemu_boot_id": 11,
-              "qemu_s": 31.49,
-              "guest_kernel": "6.8.0-155-generic",
-              "guest_uid": 65534,
-              "public_pass": false,
-              "tests_run": 1,
-              "failures": 1,
-              "errors": 0,
-              "vm_output_tail": "test_basic (test_public_semver_lib.T.test_basic) ... FAIL\n\n======================================================================\nFAIL: test_basic (test_public_semver_lib.T.test_basic)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/work/test_public_semver_lib.py\", line 5, in test_basic\n    self.assertEqual(parse_semver('v1.2.3'), (1, 2, 3))\nAssertionError: <map object at 0x77003509ec20> != (1, 2, 3)\n\n----------------------------------------------------------------------\nRan 1 test in 0.050s\n\nFAILED (failures=1)"
-            }
-          ],
-          "web_receipts": [],
-          "steering_events": [],
-          "elapsed_s": 480.22
-        },
-        {
-          "task_id": "G2_4_multifile_bug_hunt",
-          "module_name": "query_engine",
-          "zero_templates": true,
           "public_pass": true,
           "hidden_pass": false,
-          "hidden_tests_run": 1,
+          "hidden_tests_run": 3,
           "hidden_failures": 1,
           "hidden_errors": 0,
           "hidden_guest_kernel": "6.8.0-155-generic",
           "hidden_guest_uid": 65534,
-          "hidden_qemu_s": 29.3,
-          "hidden_output_tail": "ertionError: Lists differ: [('Dock, 4K', '150.25'), ('Cable', '90'), ('Hub, USB-C', '90')] != [('Dock, 4K', 150.25), ('Cable', 90.0), ('Hub, USB-C', 90.0)]\n\nFirst differing element 0:\n('Dock, 4K', '150.25')\n('Dock, 4K', 150.25)\n\n- [('Dock, 4K', '150.25'), ('Cable', '90'), ('Hub, USB-C', '90')]\n?               -      -             -  ^                  -  ^\n\n+ [('Dock, 4K', 150.25), ('Cable', 90.0), ('Hub, USB-C', 90.0)]\n?                                    ^^                    ^^\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.074s\n\nFAILED (failures=1)",
-          "final_code": "import csv, io\n\ndef load_rows(csv_text: str) -> list[dict[str, str]]:\n    return list(csv.DictReader(io.StringIO(csv_text.strip())))\n\ndef query_sales(csv_text: str, min_amount: float, top_k: int) -> list[dict]:\n    if not csv_text or top_k <= 0:\n        return []\n\n    rows = load_rows(csv_text)\n    filtered_rows = [row for row in rows if float(row['amount']) >= min_amount]\n    \n    # Sort by amount DESCENDING, then by item ASCENDING\n    sorted_rows = sorted(filtered_rows, key=lambda r: (-float(r['amount']), r['item']))\n    \n    return sorted_rows[:top_k]",
-          "final_code_sha256": "e1949804d33239b9",
+          "hidden_qemu_s": 30.48,
+          "hidden_output_tail": "eat) ... ok\n\n======================================================================\nFAIL: test_nested_and_unary (test_hidden_safe_expr.H.test_nested_and_unary)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/work/test_hidden_safe_expr.py\", line 11, in test_nested_and_unary\n    self.assertAlmostEqual(evaluate_expr('-(3 + 2) * -(4 - 1) + 7.5 / 2.5'), 18.0)\nAssertionError: 0.0 != 18.0 within 7 places (18.0 difference)\n\n----------------------------------------------------------------------\nRan 3 tests in 0.170s\n\nFAILED (failures=1)",
+          "final_code": "from typing import Optional, List, Tuple\nimport re\n\ndef evaluate_expr(expr: str) -> float:\n    \"\"\"\n    Evaluates a mathematical expression string containing integers/decimals,\n    +, -, *, /, parentheses, whitespace, and unary minus.\n    \n    Args:\n        expr: A string representing a valid arithmetic expression\n        \n    Returns:\n        The result of the evaluated expression as a float\n        \n    Raises:\n        ValueError: If the expression has invalid syntax or unmatched parentheses\n        ZeroDivisionError: If division by zero occurs\n    \"\"\"\n    # Remove all whitespace\n    expr = re.sub(r'\\s+', '', expr)\n    \n    if not expr:\n        raise ValueError(\"Empty expression\")\n    \n    # Tokenize the expression\n    tokens = tokenize(expr)\n    \n    # Parse and evaluate using recursive descent parser\n    try:\n        result, _ = parse_expression(tokens, 0)\n        return result\n    except IndexError:\n        raise ValueError(\"Invalid syntax or unmatched parentheses\")\n\ndef tokenize(expr: str) -> List[str]:\n    \"\"\"Convert expression string into a list of tokens.\"\"\"\n    # Regular expression to match numbers (integers and decimals), operators, and parentheses\n    pattern = r'(\\d+\\.?\\d*|\\.\\d+|[+\\-*/()]|(?<=\\d)(?=[a-zA-Z])|(?<=[a-zA-Z])(?=\\d))'\n    tokens = re.findall(pattern, expr)\n    \n    # Handle unary minus by inserting a '0' before it when needed\n    processed_tokens = []\n    i = 0\n    while i < len(tokens):\n        token = tokens[i]\n        \n        if token == '-' and (i == 0 or tokens[i-1] in ['+', '-', '*', '/', '(']):\n            # This is a unary minus, insert '0' before it\n            processed_tokens.append('0')\n            processed_tokens.append('-')\n        elif token == '+' and (i == 0 or tokens[i-1] in ['+', '-', '*', '/', '(']):\n            # Unary plus can be ignored as it doesn't change value\n            pass\n        else:\n            processed_tokens.append(token)\n        \n        i += 1\n    \n    return processed_tokens\n\ndef parse_expression(tokens: List[str], pos: int) -> Tuple[float, int]:\n    \"\"\"Parse an expression (addition and subtraction).\"\"\"\n    left, pos = parse_term(tokens, pos)\n    \n    while pos < len(tokens):\n        if tokens[pos] == '+':\n            right, pos = parse_term(tokens, pos + 1)\n            left += right\n        elif tokens[pos] == '-':\n            right, pos = parse_term(tokens, pos + 1)\n            left -= right\n        else:\n            break\n    \n    return left, pos\n\ndef parse_term(tokens: List[str], pos: int) -> Tuple[float, int]:\n    \"\"\"Parse a term (multiplication and division).\"\"\"\n    left, pos = parse_factor(tokens, pos)\n    \n    while pos < len(tokens):\n        if tokens[pos] == '*':\n            right, pos = parse_factor(tokens, pos + 1)\n            left *= right\n        elif tokens[pos] == '/':\n            right, pos = parse_factor(tokens, pos + 1)\n            if abs(right) < 1e-10:  # Check for division by zero\n                raise ZeroDivisionError(\"Division by zero\")\n            left /= right\n        else:\n            break\n    \n    return left, pos\n\ndef parse_factor(tokens: List[str], pos: int) -> Tuple[float, int]:\n    \"\"\"Parse a factor (number or parenthesized expression).\"\"\"\n    if pos >= len(tokens):\n        raise ValueError(\"Unexpected end of expression\")\n    \n    token = tokens[pos]\n    \n    # Handle parentheses\n    if token == '(':\n        result, pos = parse_expression(tokens, pos + 1)\n        \n        if pos >= len(tokens) or tokens[pos] != ')':\n            raise ValueError(\"Unmatched parenthesis\")\n        \n        return result, pos + 1\n    \n    # Handle numbers (including decimals and negative numbers)\n    elif re.match(r'^-?\\d+\\.?\\d*$', token):\n        try:\n            return float(token), pos + 1\n        except ValueError:\n            raise ValueError(f\"Invalid number: {token}\")\n    \n    else:\n        raise ValueError(f\"Unexpected token: {token}\")",
+          "final_code_sha256": "b7171325a71499ae",
           "turns_used": 1,
           "turns": [
             {
               "turn": 1,
               "epoch": 1,
-              "llm_tokens": 152,
-              "llm_s": 50.81,
-              "code_sha256": "e1949804d33239b9",
+              "llm_tokens": 901,
+              "llm_s": 89.99,
+              "code_sha256": "b7171325a71499ae",
               "qemu_booted": true,
-              "qemu_boot_id": 13,
-              "qemu_s": 31.1,
+              "qemu_boot_id": 3,
+              "qemu_s": 29.53,
               "guest_kernel": "6.8.0-155-generic",
               "guest_uid": 65534,
               "public_pass": true,
               "tests_run": 1,
               "failures": 0,
               "errors": 0,
-              "vm_output_tail": "test_quoted_and_sort (test_public_query_engine.T.test_quoted_and_sort) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.017s\n\nOK"
+              "vm_output_tail": "test_basic (test_public_safe_expr.T.test_basic) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.056s\n\nOK"
             }
           ],
           "web_receipts": [],
           "steering_events": [],
-          "elapsed_s": 111.24
+          "elapsed_s": 150.05
+        },
+        {
+          "task_id": "G2_2_lru_ttl_cache",
+          "module_name": "lru_ttl",
+          "zero_templates": true,
+          "public_pass": true,
+          "hidden_pass": true,
+          "hidden_tests_run": 2,
+          "hidden_failures": 0,
+          "hidden_errors": 0,
+          "hidden_guest_kernel": "6.8.0-155-generic",
+          "hidden_guest_uid": 65534,
+          "hidden_qemu_s": 27.64,
+          "hidden_output_tail": "test_lru_eviction_order (test_hidden_lru_ttl.H.test_lru_eviction_order) ... ok\ntest_ttl_expiry_and_no_false_eviction (test_hidden_lru_ttl.H.test_ttl_expiry_and_no_false_eviction) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.013s\n\nOK",
+          "final_code": "from typing import Any, Optional, Dict, Tuple\nfrom collections import OrderedDict\n\nclass LRUTTLCache:\n    def __init__(self, capacity: int, default_ttl: float):\n        self.capacity = capacity\n        self.default_ttl = default_ttl\n        self.cache: OrderedDict[str, Tuple[Any, float]] = OrderedDict()\n        self.hits = 0\n        self.misses = 0\n        self.evictions = 0\n\n    def put(self, key: str, value: Any, now: float, ttl: Optional[float] = None) -> None:\n        # Calculate effective TTL\n        eff_ttl = self.default_ttl if ttl is None else ttl\n        expires_at = now + eff_ttl\n        \n        # Remove expired entries before insertion\n        keys_to_remove = [k for k, (_, exp) in self.cache.items() if exp <= now]\n        for k in keys_to_remove:\n            del self.cache[k]\n        \n        # If key exists, update it and mark as most recently used\n        if key in self.cache:\n            del self.cache[key]\n            self.cache[key] = (value, expires_at)\n            return\n        \n        # If cache is full, evict least recently used entry\n        if len(self.cache) >= self.capacity:\n            self.cache.popitem(last=False)  # Remove LRU item\n            self.evictions += 1\n        \n        # Insert new item\n        self.cache[key] = (value, expires_at)\n\n    def get(self, key: str, now: float) -> Any:\n        if key not in self.cache:\n            self.misses += 1\n            return None\n        \n        value, expires_at = self.cache[key]\n        \n        # Check if expired\n        if expires_at <= now:\n            del self.cache[key]\n            self.misses += 1\n            return None\n        \n        # Mark as most recently used\n        del self.cache[key]\n        self.cache[key] = (value, expires_at)\n        self.hits += 1\n        return value\n\n    def stats(self) -> Dict[str, int]:\n        return {\n            'hits': self.hits,\n            'misses': self.misses,\n            'evictions': self.evictions,\n            'size': len(self.cache)\n        }",
+          "final_code_sha256": "65bdf71986f90154",
+          "turns_used": 1,
+          "turns": [
+            {
+              "turn": 1,
+              "epoch": 1,
+              "llm_tokens": 470,
+              "llm_s": 57.59,
+              "code_sha256": "65bdf71986f90154",
+              "qemu_booted": true,
+              "qemu_boot_id": 5,
+              "qemu_s": 31.21,
+              "guest_kernel": "6.8.0-155-generic",
+              "guest_uid": 65534,
+              "public_pass": true,
+              "tests_run": 1,
+              "failures": 0,
+              "errors": 0,
+              "vm_output_tail": "test_basic (test_public_lru_ttl.T.test_basic) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.026s\n\nOK"
+            }
+          ],
+          "web_receipts": [],
+          "steering_events": [],
+          "elapsed_s": 116.48
+        },
+        {
+          "task_id": "G2_3_semver_resolver",
+          "module_name": "semver_lib",
+          "zero_templates": true,
+          "public_pass": true,
+          "hidden_pass": true,
+          "hidden_tests_run": 2,
+          "hidden_failures": 0,
+          "hidden_errors": 0,
+          "hidden_guest_kernel": "6.8.0-155-generic",
+          "hidden_guest_uid": 65534,
+          "hidden_qemu_s": 29.67,
+          "hidden_output_tail": "test_compound_and_errors (test_hidden_semver_lib.H.test_compound_and_errors) ... ok\ntest_zero_major_caret_and_tilde (test_hidden_semver_lib.H.test_zero_major_caret_and_tilde) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.026s\n\nOK",
+          "final_code": "from typing import Tuple, Optional, List, Union\nimport re\n\ndef parse_semver(s: str) -> Tuple[int, int, int]:\n    # Remove optional leading 'v'\n    if s.startswith('v'):\n        s = s[1:]\n    \n    # Split by dots and validate exactly 3 parts\n    parts = s.split('.')\n    if len(parts) != 3:\n        raise ValueError(f\"Invalid semver format: {s}\")\n    \n    try:\n        major, minor, patch = map(int, parts)\n    except ValueError:\n        raise ValueError(f\"Non-integer version component in: {s}\")\n    \n    # Check for negative numbers\n    if major < 0 or minor < 0 or patch < 0:\n        raise ValueError(f\"Negative version number not allowed: {s}\")\n    \n    return (major, minor, patch)\n\ndef satisfies(version: str, expr: str) -> bool:\n    # Parse the version string\n    try:\n        ver_tuple = parse_semver(version)\n    except ValueError:\n        return False\n    \n    # Split expression by commas and process each constraint\n    constraints = [c.strip() for c in expr.split(',')]\n    \n    for constraint in constraints:\n        if not constraint:\n            continue\n            \n        # Handle caret (^) operator\n        if constraint.startswith('^'):\n            try:\n                req_ver_str = constraint[1:].strip()\n                req_tuple = parse_semver(req_ver_str)\n                \n                major, minor, patch = req_tuple\n                \n                # For ^M.m.p: >= M.m.p and < (M+1).0.0 if M > 0\n                # or < 0.(m+1).0 if M == 0 and m > 0\n                # or == 0.0.p if M == 0 and m == 0\n                if major > 0:\n                    upper_bound = (major + 1, 0, 0)\n                elif minor > 0:\n                    upper_bound = (0, minor + 1, 0)\n                else:\n                    # M == 0 and m == 0: only exact match allowed\n                    if ver_tuple != req_tuple:\n                        return False\n                    continue\n                \n                # Check >= requirement\n                if ver_tuple < req_tuple:\n                    return False\n                \n                # Check < upper bound\n                if ver_tuple >= upper_bound:\n                    return False\n                    \n            except ValueError:\n                return False\n        \n        # Handle tilde (~) operator\n        elif constraint.startswith('~'):\n            try:\n                req_ver_str = constraint[1:].strip()\n                req_tuple = parse_semver(req_ver_str)\n                \n                major, minor, patch = req_tuple\n                \n                # For ~M.m.p: >= M.m.p and < M.(m+1).0\n                upper_bound = (major, minor + 1, 0)\n                \n                if ver_tuple < req_tuple:\n                    return False\n                \n                if ver_tuple >= upper_bound:\n                    return False\n                    \n            except ValueError:\n                return False\n        \n        # Handle equality or comparison operators\n        else:\n            # Look for operator at start\n            match = re.match(r'^([<>]=?|==|!=)(.*)', constraint)\n            if not match:\n                raise ValueError(f\"Invalid constraint format: {constraint}\")\n            \n            op, rest = match.groups()\n            try:\n                req_tuple = parse_semver(rest.strip())\n            except ValueError:\n                return False\n            \n            # Compare based on operator\n            if op == '==' or op == '=':\n                if ver_tuple != req_tuple:\n                    return False\n            elif op == '>':\n                if ver_tuple <= req_tuple:\n                    return False\n            elif op == '<':\n                if ver_tuple >= req_tuple:\n                    return False\n            elif op == '>=':\n                if ver_tuple < req_tuple:\n                    return False\n            elif op == '<=':\n                if ver_tuple > req_tuple:\n                    return False\n            elif op == '!=':\n                if ver_tuple == req_tuple:\n                    return False\n            else:\n                raise ValueError(f\"Unsupported operator: {op}\")\n    \n    return True\n\ndef select_best(versions: List[str], expr: str) -> Optional[str]:\n    matching_versions = []\n    \n    for v in versions:\n        try:\n            if satisfies(v, expr):\n                matching_versions.append(v)\n        except Exception:\n            continue\n    \n    if not matching_versions:\n        return None\n    \n    # Sort versions to find the highest one\n    def version_key(ver: str) -> Tuple[int, int, int]:\n        return parse_semver(ver)\n    \n    best = max(matching_versions, key=version_key)\n    return best",
+          "final_code_sha256": "c1080c4bf2d407ce",
+          "turns_used": 1,
+          "turns": [
+            {
+              "turn": 1,
+              "epoch": 1,
+              "llm_tokens": 970,
+              "llm_s": 100.23,
+              "code_sha256": "c1080c4bf2d407ce",
+              "qemu_booted": true,
+              "qemu_boot_id": 7,
+              "qemu_s": 26.29,
+              "guest_kernel": "6.8.0-155-generic",
+              "guest_uid": 65534,
+              "public_pass": true,
+              "tests_run": 1,
+              "failures": 0,
+              "errors": 0,
+              "vm_output_tail": "test_basic (test_public_semver_lib.T.test_basic) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.007s\n\nOK"
+            }
+          ],
+          "web_receipts": [],
+          "steering_events": [],
+          "elapsed_s": 156.23
+        },
+        {
+          "task_id": "G2_4_multifile_bug_hunt",
+          "module_name": "query_engine",
+          "zero_templates": true,
+          "public_pass": true,
+          "hidden_pass": true,
+          "hidden_tests_run": 1,
+          "hidden_failures": 0,
+          "hidden_errors": 0,
+          "hidden_guest_kernel": "6.8.0-155-generic",
+          "hidden_guest_uid": 65534,
+          "hidden_qemu_s": 29.29,
+          "hidden_output_tail": "test_edge_cases (test_hidden_query_engine.H.test_edge_cases) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.013s\n\nOK",
+          "final_code": "from typing import Any, List, Dict\nimport csv_reader\n\ndef query_sales(csv_text: str, min_amount: float, top_k: int) -> List[Dict[str, Any]]:\n    # Handle edge cases: empty input or invalid top_k\n    if not csv_text.strip() or top_k <= 0:\n        return []\n    \n    # Use load_rows from csv_reader to properly parse CSV with quoted commas\n    rows = csv_reader.load_rows(csv_text)\n    \n    # Filter rows where amount >= min_amount (inclusive), convert amount to float\n    filtered_rows = [\n        {\n            'region': row['region'],\n            'item': row['item'],\n            'amount': float(row['amount'])\n        }\n        for row in rows\n        if float(row['amount']) >= min_amount\n    ]\n    \n    # Sort by amount descending, then by item ascending for tie-breaking\n    filtered_rows.sort(key=lambda r: (-r['amount'], r['item']))\n    \n    # Return top_k results\n    return filtered_rows[:top_k]",
+          "final_code_sha256": "270d1f59cb46c226",
+          "turns_used": 1,
+          "turns": [
+            {
+              "turn": 1,
+              "epoch": 1,
+              "llm_tokens": 221,
+              "llm_s": 36.18,
+              "code_sha256": "270d1f59cb46c226",
+              "qemu_booted": true,
+              "qemu_boot_id": 9,
+              "qemu_s": 31.09,
+              "guest_kernel": "6.8.0-155-generic",
+              "guest_uid": 65534,
+              "public_pass": true,
+              "tests_run": 1,
+              "failures": 0,
+              "errors": 0,
+              "vm_output_tail": "test_quoted_and_sort (test_public_query_engine.T.test_quoted_and_sort) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.016s\n\nOK"
+            }
+          ],
+          "web_receipts": [],
+          "steering_events": [],
+          "elapsed_s": 96.59
         }
       ]
     },
     "G3_live_web_exploration_to_qemu_code": {
-      "passed_hidden": 1,
+      "passed_hidden": 2,
       "total": 2,
       "live_web_fetches": [
         {
@@ -327,7 +241,7 @@
           "url": "https://export.arxiv.org/api/query?search_query=cat:cs.AI&max_results=3",
           "status": 200,
           "bytes": 7095,
-          "sha256": "e44c55ce67983f45"
+          "sha256": "2deb5666d01c7a2e"
         }
       ],
       "tasks": [
@@ -335,53 +249,35 @@
           "task_id": "G3_1_live_pypi_analyzer",
           "module_name": "pypi_analyzer",
           "zero_templates": true,
-          "public_pass": false,
-          "hidden_pass": false,
+          "public_pass": true,
+          "hidden_pass": true,
           "hidden_tests_run": 1,
           "hidden_failures": 0,
-          "hidden_errors": 1,
+          "hidden_errors": 0,
           "hidden_guest_kernel": "6.8.0-155-generic",
           "hidden_guest_uid": 65534,
-          "hidden_qemu_s": 31.77,
-          "hidden_output_tail": "est_real_live_requests_payload)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/work/test_hidden_pypi_analyzer.py\", line 7, in test_real_live_requests_payload\n    r = analyze_pypi_json(raw)\n        ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/pypi_analyzer.py\", line 12, in analyze_pypi_json\n    match = re.match(r'([A-Za-z0-9_.-]+)', requirement)\n            ^^\nNameError: name 're' is not defined. Did you forget to import 're'\n\n----------------------------------------------------------------------\nRan 1 test in 0.078s\n\nFAILED (errors=1)",
-          "final_code": "from typing import Any, Optional\nimport json\n\ndef analyze_pypi_json(raw_json: str) -> dict:\n    data = json.loads(raw_json)\n    info = data['info']\n    \n    core_deps = []\n    extra_dep_count = 0\n    \n    for requirement in info.get('requires_dist', []):\n        match = re.match(r'([A-Za-z0-9_.-]+)', requirement)\n        if match:\n            dep = match.group(1).lower()\n            if not any(extra.startswith(dep + ':') for extra in requirement.split(';')):\n                core_deps.append(dep)\n            else:\n                extra_dep_count += 1\n    \n    return {\n        'name': info['name'],\n        'version': info['version'],\n        'requires_python': info.get('requires_python', ''),\n        'core_deps': sorted(core_deps),\n        'extra_dep_count': extra_dep_count\n    }",
-          "final_code_sha256": "cee4a470f8b15d6f",
-          "turns_used": 3,
+          "hidden_qemu_s": 29.85,
+          "hidden_output_tail": "test_real_live_requests_payload (test_hidden_pypi_analyzer.H.test_real_live_requests_payload) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.039s\n\nOK",
+          "final_code": "from typing import Any, Optional, List, Dict\nimport json\nimport re\n\ndef analyze_pypi_json(raw_json: str) -> Dict[str, Any]:\n    data = json.loads(raw_json)\n    info = data['info']\n    \n    name = info['name']\n    version = info['version']\n    requires_python = info.get('requires_python') or ''\n    \n    requires_dist = info.get('requires_dist', [])\n    \n    core_deps: List[str] = []\n    extra_dep_count = 0\n    \n    # Pattern to extract package name (before any version spec or extras)\n    package_name_pattern = re.compile(r'^([A-Za-z0-9_.-]+)')\n    \n    for req in requires_dist:\n        if 'extra ==' in req:\n            extra_dep_count += 1\n        else:\n            match = package_name_pattern.match(req)\n            if match:\n                core_deps.append(match.group(1).lower())\n    \n    # Sort the core dependencies alphabetically\n    core_deps.sort()\n    \n    return {\n        'name': name,\n        'version': version,\n        'requires_python': requires_python,\n        'core_deps': core_deps,\n        'extra_dep_count': extra_dep_count\n    }",
+          "final_code_sha256": "d4989451c0ba725e",
+          "turns_used": 1,
           "turns": [
             {
               "turn": 1,
-              "llm_tokens": 217,
-              "llm_s": 69.79,
-              "code_sha256": "0ede1e41dce159a8",
-              "syntax_error": "NameError (missing import): re used without import",
-              "qemu_booted": false,
-              "public_pass": false
-            },
-            {
-              "turn": 2,
               "epoch": 1,
-              "llm_tokens": 220,
-              "llm_s": 48.39,
-              "code_sha256": "e3562e5a655aea6b",
+              "llm_tokens": 255,
+              "llm_s": 44.3,
+              "code_sha256": "d4989451c0ba725e",
               "qemu_booted": true,
-              "qemu_boot_id": 15,
-              "qemu_s": 29.61,
+              "qemu_boot_id": 11,
+              "qemu_s": 29.23,
               "guest_kernel": "6.8.0-155-generic",
               "guest_uid": 65534,
-              "public_pass": false,
+              "public_pass": true,
               "tests_run": 1,
-              "failures": 1,
+              "failures": 0,
               "errors": 0,
-              "vm_output_tail": "------------------\nTraceback (most recent call last):\n  File \"/work/test_public_pypi_analyzer.py\", line 8, in test_sample\n    self.assertEqual(r['core_deps'], ['certifi', 'urllib3'])\nAssertionError: Lists differ: ['certifi', 'pysocks', 'urllib3'] != ['certifi', 'urllib3']\n\nFirst differing element 1:\n'pysocks'\n'urllib3'\n\nFirst list contains 1 additional elements.\nFirst extra element 2:\n'urllib3'\n\n- ['certifi', 'pysocks', 'urllib3']\n?             -----------\n\n+ ['certifi', 'urllib3']\n\n----------------------------------------------------------------------\nRan 1 test in 0.060s\n\nFAILED (failures=1)"
-            },
-            {
-              "turn": 3,
-              "llm_tokens": 230,
-              "llm_s": 49.18,
-              "code_sha256": "cee4a470f8b15d6f",
-              "syntax_error": "NameError (missing import): re used without import",
-              "qemu_booted": false,
-              "public_pass": false
+              "vm_output_tail": "test_sample (test_public_pypi_analyzer.T.test_sample) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.013s\n\nOK"
             }
           ],
           "web_receipts": [
@@ -409,7 +305,7 @@
             }
           ],
           "steering_events": [],
-          "elapsed_s": 228.86
+          "elapsed_s": 103.54
         },
         {
           "task_id": "G3_2_live_arxiv_xml_parser",
@@ -422,62 +318,28 @@
           "hidden_errors": 0,
           "hidden_guest_kernel": "6.8.0-155-generic",
           "hidden_guest_uid": 65534,
-          "hidden_qemu_s": 32.43,
-          "hidden_output_tail": "test_real_live_arxiv_feed (test_hidden_arxiv_parser.H.test_real_live_arxiv_feed) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.087s\n\nOK",
-          "final_code": "from typing import Any, List, Optional\n\nimport xml.etree.ElementTree as ET\n\ndef parse_arxiv_atom(xml_text: str) -> List[dict]:\n    # Parse the XML using ElementTree\n    root = ET.fromstring(xml_text)\n    \n    # Extract entries from the feed\n    entries = root.findall('.//{http://www.w3.org/2005/Atom}entry')\n    \n    # Initialize a list to store parsed data\n    parsed_data = []\n    \n    # Iterate over each entry\n    for entry in entries:\n        # Create a dictionary to hold the current entry's data\n        data: dict = {}\n        \n        # Extract 'id'\n        id_element = entry.find('{http://www.w3.org/2005/Atom}id')\n        if id_element is not None:\n            data['id'] = id_element.text.strip()\n        \n        # Extract 'title' and normalize it\n        title_element = entry.find('{http://www.w3.org/2005/Atom}title')\n        if title_element is not None:\n            data['title'] = ' '.join(title_element.text.split()).strip()\n        \n        # Extract 'authors'\n        authors: List[str] = []\n        author_elements = entry.findall('{http://www.w3.org/2005/Atom}author/{http://www.w3.org/2005/Atom}name')\n        for author in author_elements:\n            if author is not None:\n                authors.append(author.text.strip())\n        data['authors'] = authors\n        \n        # Extract 'published'\n        published_element = entry.find('{http://www.w3.org/2005/Atom}published')\n        if published_element is not None:\n            data['published'] = published_element.text.strip()\n        \n        # Append the parsed data to the list\n        parsed_data.append(data)\n    \n    return parsed_data",
-          "final_code_sha256": "6ee0b225677bb179",
-          "turns_used": 3,
+          "hidden_qemu_s": 30.88,
+          "hidden_output_tail": "test_real_live_arxiv_feed (test_hidden_arxiv_parser.H.test_real_live_arxiv_feed) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.075s\n\nOK",
+          "final_code": "from typing import Any, List, Dict\nimport xml.etree.ElementTree as ET\n\ndef parse_arxiv_atom(xml_text: str) -> List[Dict[str, Any]]:\n    # Define the namespace\n    namespaces = {'atom': 'http://www.w3.org/2005/Atom'}\n    \n    # Parse the XML text\n    root = ET.fromstring(xml_text)\n    \n    # Extract entries\n    entries = root.findall('atom:entry', namespaces)\n    \n    result = []\n    for entry in entries:\n        # Extract id\n        entry_id = entry.find('atom:id', namespaces)\n        entry_id_text = entry_id.text.strip() if entry_id is not None else ''\n        \n        # Extract title and normalize whitespace\n        title_elem = entry.find('atom:title', namespaces)\n        title_text = ' '.join(title_elem.text.split()) if title_elem is not None else ''\n        \n        # Extract authors\n        authors = []\n        for author in entry.findall('atom:author', namespaces):\n            name_elem = author.find('atom:name', namespaces)\n            if name_elem is not None and name_elem.text:\n                authors.append(name_elem.text.strip())\n        \n        # Extract published date\n        published_elem = entry.find('atom:published', namespaces)\n        published_text = published_elem.text.strip() if published_elem is not None else ''\n        \n        # Append to result\n        result.append({\n            'id': entry_id_text,\n            'title': title_text,\n            'authors': authors,\n            'published': published_text\n        })\n    \n    return result",
+          "final_code_sha256": "8506069f26b50177",
+          "turns_used": 1,
           "turns": [
             {
               "turn": 1,
               "epoch": 1,
-              "llm_tokens": 147,
-              "llm_s": 66.46,
-              "code_sha256": "31f0f0bd9cce4ce7",
+              "llm_tokens": 328,
+              "llm_s": 51.08,
+              "code_sha256": "8506069f26b50177",
               "qemu_booted": true,
-              "qemu_boot_id": 17,
-              "qemu_s": 32.36,
-              "guest_kernel": "6.8.0-155-generic",
-              "guest_uid": 65534,
-              "public_pass": false,
-              "tests_run": 1,
-              "failures": 1,
-              "errors": 0,
-              "vm_output_tail": "test_sample (test_public_arxiv_parser.T.test_sample) ... FAIL\n\n======================================================================\nFAIL: test_sample (test_public_arxiv_parser.T.test_sample)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/work/test_public_arxiv_parser.py\", line 8, in test_sample\n    self.assertEqual(len(r), 1)\nAssertionError: 0 != 1\n\n----------------------------------------------------------------------\nRan 1 test in 0.091s\n\nFAILED (failures=1)"
-            },
-            {
-              "turn": 2,
-              "epoch": 1,
-              "llm_tokens": 147,
-              "llm_s": 40.7,
-              "code_sha256": "31f0f0bd9cce4ce7",
-              "qemu_booted": true,
-              "qemu_boot_id": 18,
-              "qemu_s": 29.37,
-              "guest_kernel": "6.8.0-155-generic",
-              "guest_uid": 65534,
-              "public_pass": false,
-              "tests_run": 1,
-              "failures": 1,
-              "errors": 0,
-              "vm_output_tail": "test_sample (test_public_arxiv_parser.T.test_sample) ... FAIL\n\n======================================================================\nFAIL: test_sample (test_public_arxiv_parser.T.test_sample)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/work/test_public_arxiv_parser.py\", line 8, in test_sample\n    self.assertEqual(len(r), 1)\nAssertionError: 0 != 1\n\n----------------------------------------------------------------------\nRan 1 test in 0.082s\n\nFAILED (failures=1)"
-            },
-            {
-              "turn": 3,
-              "epoch": 1,
-              "llm_tokens": 399,
-              "llm_s": 69.71,
-              "code_sha256": "6ee0b225677bb179",
-              "qemu_booted": true,
-              "qemu_boot_id": 19,
-              "qemu_s": 30.88,
+              "qemu_boot_id": 13,
+              "qemu_s": 29.31,
               "guest_kernel": "6.8.0-155-generic",
               "guest_uid": 65534,
               "public_pass": true,
               "tests_run": 1,
               "failures": 0,
               "errors": 0,
-              "vm_output_tail": "test_sample (test_public_arxiv_parser.T.test_sample) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.045s\n\nOK"
+              "vm_output_tail": "test_sample (test_public_arxiv_parser.T.test_sample) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.064s\n\nOK"
             }
           ],
           "web_receipts": [
@@ -487,7 +349,7 @@
               "status": 200,
               "bytes": 4326,
               "truncated": false,
-              "sha256": "281ea1a399f17843aea2536283fb31a76695aa62726ba7325eff25ea1b0987c4",
+              "sha256": "f79477e9ff78b3824da775a29ff0e9262ec8c450c172327031fef4e89d9be0bb",
               "resolved_ips": [
                 "151.101.131.42",
                 "151.101.195.42",
@@ -501,11 +363,11 @@
                 "network": 1,
                 "spend_attempt": 0
               },
-              "plain_excerpt": "https://arxiv.org/api/0l2A3FSHJg+XrEG7gpGlH7v4mgo arXiv Query: search_query=cat:cs.LG&amp;id_list=&amp;start=0&amp;max_results=2 2026-12-26T02:56:47Z 2 307740 0 http://arxiv.org/abs/2012.11510v1 Design Rule Checking with a CNN Based Feature Extractor 2020-12-21T17:26:31Z Design rule checking (DRC) is getting increasingly complex in advanced nodes technologies. It would be highly desirable to have a fast interactive DRC engine that could be used during layout. In this work, we establish the proof of feasibility for such an engine. The proposed model consists of a convolutional neural network (CNN) trained to detect DRC violations. The model was trained with artificial data that was derived from a set of $50$ SRAM designs. The focus in this demonstration was metal 1 rules. Using this solution, we can detect multiple DRC violations 32x faster than Boolean checkers with an accuracy of up to 92. The proposed solution can be easily expanded to a complete rule set. 2020-12-21T17:26:31Z Luis Francisco Tanmay Lagare Arpit Jain Somal Chaudhary Madhura Kulkarni Divya Sardana W. Rhett Davis Paul Franzon http://arxiv.org/abs/2012.11638v1 Unsupervised in-distribution anomaly detection of new physics through conditional density estimation 2020-12-21T19:05:22Z Anomaly detection is a key application of machine learning, but is generally focused on the detection of outlying samples in the low probability density regions of data. Here we instead present and motivate a method for unsupervised in-distribution anomaly detection using a conditional density estimator, designed to find unique, yet "
+              "plain_excerpt": "https://arxiv.org/api/0l2A3FSHJg+XrEG7gpGlH7v4mgo arXiv Query: search_query=cat:cs.LG&amp;id_list=&amp;start=0&amp;max_results=2 2026-12-26T12:43:00Z 2 307740 0 http://arxiv.org/abs/2012.11510v1 Design Rule Checking with a CNN Based Feature Extractor 2020-12-21T17:26:31Z Design rule checking (DRC) is getting increasingly complex in advanced nodes technologies. It would be highly desirable to have a fast interactive DRC engine that could be used during layout. In this work, we establish the proof of feasibility for such an engine. The proposed model consists of a convolutional neural network (CNN) trained to detect DRC violations. The model was trained with artificial data that was derived from a set of $50$ SRAM designs. The focus in this demonstration was metal 1 rules. Using this solution, we can detect multiple DRC violations 32x faster than Boolean checkers with an accuracy of up to 92. The proposed solution can be easily expanded to a complete rule set. 2020-12-21T17:26:31Z Luis Francisco Tanmay Lagare Arpit Jain Somal Chaudhary Madhura Kulkarni Divya Sardana W. Rhett Davis Paul Franzon http://arxiv.org/abs/2012.11638v1 Unsupervised in-distribution anomaly detection of new physics through conditional density estimation 2020-12-21T19:05:22Z Anomaly detection is a key application of machine learning, but is generally focused on the detection of outlying samples in the low probability density regions of data. Here we instead present and motivate a method for unsupervised in-distribution anomaly detection using a conditional density estimator, designed to find unique, yet "
             }
           ],
           "steering_events": [],
-          "elapsed_s": 302.31
+          "elapsed_s": 111.41
         }
       ]
     },
@@ -535,45 +397,45 @@
         "hidden_errors": 0,
         "hidden_guest_kernel": "6.8.0-155-generic",
         "hidden_guest_uid": 65534,
-        "hidden_qemu_s": 31.29,
-        "hidden_output_tail": "test_steered_rules (test_hidden_event_ranker.H.test_steered_rules) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.005s\n\nOK",
-        "final_code": "from typing import Any, Optional\n\ndef rank_events(events: list[tuple[str, int]], k: int) -> list[str]:\n    if k <= 0:\n        return []\n    \n    # Use a dictionary to keep track of the maximum score for each event name\n    max_scores = {}\n    \n    for name, score in events:\n        if name not in max_scores or score > max_scores[name]:\n            max_scores[name] = score\n    \n    # Sort events by score in descending order and then by name in ascending order\n    sorted_events = sorted(max_scores.items(), key=lambda x: (-x[1], x[0]))\n    \n    # Return the top k event names\n    return [name for name, _ in sorted_events[:k]]",
-        "final_code_sha256": "2926b1c5ed4b6538",
+        "hidden_qemu_s": 27.09,
+        "hidden_output_tail": "test_steered_rules (test_hidden_event_ranker.H.test_steered_rules) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.011s\n\nOK",
+        "final_code": "from typing import List, Tuple\n\ndef rank_events(events: List[Tuple[str, int]], k: int) -> List[str]:\n    \"\"\"\n    Returns the top k event names sorted by highest score first.\n    Deduplicates events by name, keeping only each name's maximum score.\n    Sorts by score descending, then by name ascending alphabetically for ties.\n    Returns empty list if events is empty or k <= 0.\n    \n    Args:\n        events: List of tuples containing (event_name, score)\n        k: Number of top events to return\n    \n    Returns:\n        List of event names in descending order of score, with tie-breaking by name ascending\n    \"\"\"\n    if not events or k <= 0:\n        return []\n    \n    # Deduplicate by keeping maximum score for each event name\n    deduplicated = {}\n    for name, score in events:\n        if name not in deduplicated or score > deduplicated[name]:\n            deduplicated[name] = score\n    \n    # Convert back to list of tuples and sort: by score descending, then by name ascending\n    sorted_events = sorted(deduplicated.items(), key=lambda x: (-x[1], x[0]))\n    \n    # Return top k event names\n    return [name for name, _ in sorted_events[:k]]",
+        "final_code_sha256": "f9522daf7d43ea3c",
         "turns_used": 2,
         "turns": [
           {
             "turn": 1,
             "epoch": 1,
-            "llm_tokens": 94,
-            "llm_s": 26.55,
-            "code_sha256": "6a4d1fd2355b1aab",
+            "llm_tokens": 145,
+            "llm_s": 24.73,
+            "code_sha256": "e3a407f2928aeb53",
             "qemu_booted": true,
-            "qemu_boot_id": 21,
-            "qemu_s": 31.89,
+            "qemu_boot_id": 15,
+            "qemu_s": 31.25,
             "guest_kernel": "6.8.0-155-generic",
             "guest_uid": 65534,
             "public_pass": true,
             "tests_run": 1,
             "failures": 0,
             "errors": 0,
-            "vm_output_tail": "test_basic (test_public_event_ranker.T.test_basic) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.006s\n\nOK"
+            "vm_output_tail": "test_basic (test_public_event_ranker.T.test_basic) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.007s\n\nOK"
           },
           {
             "turn": 2,
             "epoch": 2,
-            "llm_tokens": 159,
-            "llm_s": 34.92,
-            "code_sha256": "2926b1c5ed4b6538",
+            "llm_tokens": 270,
+            "llm_s": 32.6,
+            "code_sha256": "f9522daf7d43ea3c",
             "qemu_booted": true,
-            "qemu_boot_id": 22,
-            "qemu_s": 30.46,
+            "qemu_boot_id": 16,
+            "qemu_s": 27.16,
             "guest_kernel": "6.8.0-155-generic",
             "guest_uid": 65534,
             "public_pass": true,
             "tests_run": 1,
             "failures": 0,
             "errors": 0,
-            "vm_output_tail": "test_basic (test_public_event_ranker.T.test_basic) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.006s\n\nOK"
+            "vm_output_tail": "test_basic (test_public_event_ranker.T.test_basic) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.004s\n\nOK"
           }
         ],
         "web_receipts": [],
@@ -585,22 +447,24 @@
             "guidance": "Deduplicate events by name keeping only each name's MAXIMUM score, sort by score DESCENDING and break score ties by name ASCENDING alphabetically, and return [] whenever events is empty or k <= 0."
           }
         ],
-        "elapsed_s": 155.16
+        "elapsed_s": 142.87
       }
     }
   },
   "summary": {
     "qemu_isolation": "11/11",
     "retry_budget_regression": "84/84 (0 exceeded)",
-    "neural_coding_hidden_pass": "2/7",
-    "g2_novel_coding": "0/4",
-    "g3_live_web_coding": "1/2",
+    "neural_coding_hidden_pass": "6/7",
+    "g2_novel_coding": "3/4",
+    "g3_live_web_coding": "2/2",
     "g4_light_steering": "1/1",
     "episodic_counts_entries": 218,
-    "episodic_distinct_skills": 7
+    "episodic_distinct_skills": 7,
+    "counts_v2_repair_episodes": 0
   },
+  "counts_v2_repairs": [],
   "honest_scope_limits": [
-    "Uses local Qwen2.5-1.5B-Instruct (1.5B Q4_K_M on CPU, $0 spend) rather than a frontier 70B+ cloud model; harder architectural or multi-thousand-line repository tasks remain bounded by 1.5B coding capability.",
+    "Uses local Qwen/Qwen3-30B-A3B-Instruct-2507 (Q4_K_M 4-bit GGUF, 30B MoE / 3B active, GTX1660S + CPU-MoE) ($0.00 extra spend via cached cluster GGUF) rather than a frontier cloud model; harder multi-thousand-line repository tasks remain bounded by local model scale and 3-turn retry budget.",
     "QEMU runs in TCG software emulation without /dev/kvm (~15-20s per isolated Linux 6.8 boot), with -net none inside the guest; public Internet exploration happens strictly on the Rattle-gated host bridge (HTTPS GET-only, allowlisted public docs/APIs, SSRF/auth blocked, <= 64 KiB) before passing read-only data into the isolated QEMU guest."
   ]
 }
