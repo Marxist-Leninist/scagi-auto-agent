@@ -1,7 +1,7 @@
 {
-  "schema": "scagi-auto-agent-rattle-receipt-v1.1",
+  "schema": "scagi-auto-agent-rattle-receipt-v2.0",
   "toolchain": "rattle-cdylib (theorem -> typing -> verdict -O3 --no-fallback, ZERO --unproved)",
-  "exports_count": 15,
+  "exports_count": 17,
   "exports": [
     "auto_check_budget_spend",
     "auto_decide_tick",
@@ -17,128 +17,142 @@
     "auto_batch_priority_rank",
     "auto_check_web_egress",
     "auto_check_vm_sandbox_policy",
-    "auto_check_exploration_budget"
+    "auto_check_exploration_budget",
+    "auto_check_qemu_vm_isolation",
+    "auto_check_neural_trial_admission"
   ],
   "foreign_caller_safe": true,
   "zero_unsafe_blocks": true,
   "unproved_flags_used": 0,
   "timings_s": {
-    "theorem": 20.327,
-    "typing": 2.688,
-    "verdict_elf": 3.659,
-    "run_elf": 0.003,
-    "verdict_cdylib_so": 4.22
+    "theorem": 15.798,
+    "typing": 2.703,
+    "verdict_elf": 3.482,
+    "run_elf": 0.001,
+    "verdict_cdylib_so": 4.186
   },
   "artifacts": {
-    "scagi_auto_agent_rattle.rt": "afb7013543d7ec50d38e7c4c27c67b4b824c3a535b610ffb407766a7e05a5084",
-    "ScagiAutoAgent.antt": "4fe87d282ad103843debc37277514e988c455bbc81898010e813b6ca0453aa05",
+    "scagi_auto_agent_rattle.rt": "d17c8537494caa6cb309990da18b4e368ad1b64257f32c50c4db6d552ed70d29",
+    "ScagiAutoAgent.antt": "712303203443bd8a350e102c564477cd5d5c21f498a504d75957cfe222f24316",
     "scagi_auto_agent_rattle.elf": "834ad6583ab10ac0579dbe5fd28f7e15c7d305a742c11c68df529522f425962a",
-    "libscagi_auto_agent_rattle.so": "6adced4ac58e22458caf61be1c336bd45d7263218d59ead867b6aa9a978470cc",
-    "libscagi_auto_agent_c.so": "c07813ed65569ffa1769460b7e150bd1b1be445c30713bd1ad1f85c9a1da0d6d",
-    "rattle_parity_vectors.json": "81f74c068c8e73882cf4dd86b2478a1caf05f50073290852928801a1e5da306c"
+    "libscagi_auto_agent_rattle.so": "e1b19775195516ccdd3bcca2a19bab07dd0081bef1485db40ab33f203272562c",
+    "libscagi_auto_agent_c.so": "24381de4d2d42a0311b56e8e5652df0db7e9411366a5345f1e468d734589ceb5",
+    "rattle_parity_vectors.json": "726b0089dd7f6bf61feb624f4f62e197eb1ed403c92cad2b833fc09be4c11b8b"
   },
   "mutants": {
-    "total": 14,
-    "rejected": 14,
+    "total": 16,
+    "rejected": 16,
     "details": [
       {
         "name": "mut01_execute_while_paused",
         "rejected": true,
         "rc": 1,
-        "seconds": 15.481
+        "seconds": 14.611
       },
       {
         "name": "mut02_auto_beats_human_steer",
         "rejected": true,
         "rc": 1,
-        "seconds": 15.76
+        "seconds": 15.321
       },
       {
         "name": "mut03_bypass_spend_cap",
         "rejected": true,
         "rc": 1,
-        "seconds": 16.354
+        "seconds": 15.506
       },
       {
         "name": "mut04_revive_cancelled",
         "rejected": true,
         "rc": 1,
-        "seconds": 14.904
+        "seconds": 16.034
       },
       {
         "name": "mut05_accept_stale_epoch",
         "rejected": true,
         "rc": 1,
-        "seconds": 16.128
+        "seconds": 14.408
       },
       {
         "name": "mut06_allow_duplicate_step",
         "rejected": true,
         "rc": 1,
-        "seconds": 15.798
+        "seconds": 15.248
       },
       {
         "name": "mut07_bypass_high_risk_gate",
         "rejected": true,
         "rc": 1,
-        "seconds": 14.844
+        "seconds": 14.801
       },
       {
         "name": "mut08_allow_path_escape",
         "rejected": true,
         "rc": 1,
-        "seconds": 15.238
+        "seconds": 15.751
       },
       {
         "name": "mut09_allow_prompt_injection",
         "rejected": true,
         "rc": 1,
-        "seconds": 15.433
+        "seconds": 15.211
       },
       {
         "name": "mut10_auto_exceeds_human_priority",
         "rejected": true,
         "rc": 1,
-        "seconds": 15.066
+        "seconds": 15.363
       },
       {
         "name": "mut11_allow_ssrf_private_ip",
         "rejected": true,
         "rc": 1,
-        "seconds": 15.693
+        "seconds": 16.085
       },
       {
         "name": "mut12_allow_http_post_write",
         "rejected": true,
         "rc": 1,
-        "seconds": 15.794
+        "seconds": 16.652
       },
       {
         "name": "mut13_allow_auth_header_leak",
         "rejected": true,
         "rc": 1,
-        "seconds": 16.614
+        "seconds": 16.726
       },
       {
         "name": "mut14_allow_unisolated_vm_exec",
         "rejected": true,
         "rc": 1,
-        "seconds": 16.115
+        "seconds": 16.31
+      },
+      {
+        "name": "mut15_allow_qemu_host_net",
+        "rejected": true,
+        "rc": 1,
+        "seconds": 16.16
+      },
+      {
+        "name": "mut16_allow_neural_trial_overcap",
+        "rejected": true,
+        "rc": 1,
+        "seconds": 17.577
       }
     ]
   },
   "parity_4way": {
-    "total_vectors": 1344,
-    "matched": 1344,
-    "sha256_all_4_engines": "7b797088fbee9d50de0060ee2846678ebd47157ae8d3f7ea8957b6cc9d66569b",
+    "total_vectors": 1504,
+    "matched": 1504,
+    "sha256_all_4_engines": "dc8497caac8f23267f730933cb4b093a1ec7b7982b6c18747ba0036e57dfedb8",
     "exact_4way_match": true
   },
   "native_perf": {
-    "per_tick_rattle_ns": 63.62,
-    "per_tick_c11_ns": 55.69
+    "per_tick_rattle_ns": 39.41,
+    "per_tick_c11_ns": 57.9
   },
   "honest_scope_limits": [
-    "Proves control-plane state machine, human-steering preemption, monotonic epoch fencing, contiguous WAL commit idempotency, overflow-free spend cap, risk-tier approval gate, sandbox safety flag enforcement, read-only HTTPS/SSRF web-egress policy, and VM isolation precondition flags.",
-    "Does NOT formally prove the Linux kernel unshare/rlimit implementation, remote web servers, Python interpreter, or unbounded general-purpose software synthesis; those are empirically verified separately in the real Linux sandbox benchmark."
+    "Proves control-plane state machine, human-steering preemption, monotonic epoch fencing, contiguous WAL commit idempotency, overflow-free spend cap, risk-tier approval gate, sandbox safety flag enforcement, read-only HTTPS/SSRF web-egress policy, Linux unshare VM policy, separate-kernel QEMU VM isolation preconditions (no host net, no host FS mount, non-root guest, <=512 MiB RAM, <=60s timeout), and strict per-trial neural/web/VM budget admission.",
+    "Does NOT formally prove QEMU emulator internals, the Linux 6.8 guest kernel, remote web servers, or Qwen2.5-1.5B neural reasoning accuracy; those are empirically measured on live hardware in benchmarks/auto_agent_qemu_neural_report.json."
   ]
 }

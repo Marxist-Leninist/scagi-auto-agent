@@ -103,6 +103,7 @@ class RattleControlKernel:
         here = Path(__file__).resolve().parent
         candidates.extend([
             here.parent / "rattle" / "libscagi_auto_agent_rattle.so",
+            Path("/var/tmp/agy-scagi-auto-agent-20261225/proof_v20/libscagi_auto_agent_rattle.so"),
             Path("/var/tmp/agy-scagi-auto-agent-20261225/proof_v11/libscagi_auto_agent_rattle.so"),
             Path("/var/tmp/agy-scagi-auto-agent-20261225/proof/libscagi_auto_agent_rattle.so"),
         ])
@@ -145,6 +146,11 @@ class RattleControlKernel:
                             lib.auto_check_vm_sandbox_policy.restype = u64
                             lib.auto_check_exploration_budget.argtypes = [u64] * 6
                             lib.auto_check_exploration_budget.restype = u64
+                        if hasattr(lib, "auto_check_qemu_vm_isolation"):
+                            lib.auto_check_qemu_vm_isolation.argtypes = [u64] * 8
+                            lib.auto_check_qemu_vm_isolation.restype = u64
+                            lib.auto_check_neural_trial_admission.argtypes = [u64] * 8
+                            lib.auto_check_neural_trial_admission.restype = u64
                         self._lib = lib
                         self.backend = "native_rattle_o3_no_fallback"
                         self.so_path = str(cand)
@@ -417,5 +423,50 @@ class RattleControlKernel:
             return int(self._lib.auto_check_exploration_budget(*args))
         wu, wc, su, sc, sp, spc = args
         if wu >= wc or su >= sc or sp > spc:
+            return 0
+        return 1
+
+    def check_qemu_vm_isolation(
+        self,
+        separate_kernel: int,
+        no_host_net: int,
+        no_host_fs_mount: int,
+        nonroot_guest_uid: int,
+        mem_mb: int,
+        max_mem_mb: int,
+        timeout_sec: int,
+        max_timeout_sec: int,
+    ) -> int:
+        args = [max(0, int(x)) for x in (
+            separate_kernel, no_host_net, no_host_fs_mount, nonroot_guest_uid,
+            mem_mb, max_mem_mb, timeout_sec, max_timeout_sec
+        )]
+        if self._lib is not None and hasattr(self._lib, "auto_check_qemu_vm_isolation"):
+            return int(self._lib.auto_check_qemu_vm_isolation(*args))
+        sk, nn, nf, nr, mm, maxm, ts, maxt = args
+        if sk != 1 or nn != 1 or nf != 1 or nr != 1:
+            return 0
+        if maxm > 512 or mm > maxm or maxt > 60 or ts > maxt:
+            return 0
+        return 1
+
+    def check_neural_trial_admission(
+        self,
+        web_used: int,
+        web_cap: int,
+        llm_used: int,
+        llm_cap: int,
+        vm_used: int,
+        vm_cap: int,
+        spend_cents: int,
+        spend_cap_cents: int,
+    ) -> int:
+        args = [max(0, int(x)) for x in (
+            web_used, web_cap, llm_used, llm_cap, vm_used, vm_cap, spend_cents, spend_cap_cents
+        )]
+        if self._lib is not None and hasattr(self._lib, "auto_check_neural_trial_admission"):
+            return int(self._lib.auto_check_neural_trial_admission(*args))
+        wu, wc, lu, lc, vu, vc, sp, spc = args
+        if wu >= wc or lu >= lc or vu >= vc or sp > spc:
             return 0
         return 1

@@ -24,6 +24,7 @@ from sandbox_tools import scan_text_threats
 
 DEFAULT_ALLOWLIST_HOSTS = (
     "docs.python.org",
+    "peps.python.org",
     "pypi.org",
     "api.github.com",
     "raw.githubusercontent.com",
@@ -31,6 +32,7 @@ DEFAULT_ALLOWLIST_HOSTS = (
     "www.rfc-editor.org",
     "datatracker.ietf.org",
     "arxiv.org",
+    "export.arxiv.org",
 )
 
 FORBIDDEN_INTERNAL_SUFFIXES = (

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>ScAGI-AutoAgent v1.1 — Always-On Autonomous, Linux Sandbox &amp; Web-Exploring Agent</title>
+<title>ScAGI-AutoAgent v2.0 — Real QEMU Linux 6.8 VM, Neural Coder, Web Explorer &amp; Pure Rattle Control Plane</title>
 <style>
   :root {
     --bg: #070b14;
@@ -180,22 +180,25 @@
 <body>
 <div class="wrap">
   <div class="hero">
-    <div class="eyebrow">Pure Rattle Proved Control Plane · Zero --unproved · 14/14 Mutants · Linux unshare Sandbox + Scoped Public Web</div>
-    <h1>ScAGI-AutoAgent v1.1 — Always-On Autonomous Mission Control</h1>
+    <div class="eyebrow">Pure Rattle v2.0 Proved Control Plane · Zero --unproved · 16/16 Mutants · Real QEMU Linux 6.8 VM + Local Neural Coder + Scoped Public Web</div>
+    <h1>ScAGI-AutoAgent v2.0 — Always-On Autonomous Mission Control</h1>
     <p class="subtitle">
-      A durable, self-directing autonomous agent that continuously discovers bugs, config regressions, and log incidents,
-      repairs and verifies them with Online Episodic AGI Counts Memory (zero backprop), checkpoints every step into a
-      SHA-256 hash-chained WAL, recovers cleanly from mid-step <code>SIGKILL</code> crashes with zero duplicate commits,
-      and obeys live human steering at any millisecond via a formally proved Pure Rattle (<code>-O3 --no-fallback</code>) kernel.
+      A durable, self-directing autonomous agent combining a formally proved Pure Rattle (<code>-O3 --no-fallback</code>, 17 C exports, 0 <code>--unproved</code>)
+      control plane, a real separate-kernel <strong>QEMU Linux 6.8 VM sandbox</strong> (<code>-net none</code>, zero host FS, <code>uid=65534</code>),
+      Rattle-gated read-only public Internet exploration (<code>pypi.org</code>, <code>export.arxiv.org</code>, <code>docs.python.org</code>, <code>api.github.com</code>),
+      zero-template local neural coding (<code>Qwen2.5-Coder-3B-Instruct</code> vs <code>Qwen2.5-1.5B-Instruct</code> at <code>$0.00</code> spend),
+      SHA-256 hash-chained WAL crash recovery, and immediate live mid-flight human light steering.
     </p>
     <div class="links">
-      <a href="https://github.com/Marxist-Leninist/scagi-auto-agent" target="_blank" rel="noopener">GitHub Repo &amp; Daemon</a>
+      <a href="https://github.com/Marxist-Leninist/scagi-auto-agent" target="_blank" rel="noopener">GitHub Repo &amp; Release v2.0</a>
       <a href="https://huggingface.co/ScAGI/scagi-auto-agent" target="_blank" rel="noopener">Hugging Face Artifacts</a>
-      <a href="assets/auto_agent_rattle_receipt.json" target="_blank" rel="noopener">Rattle Proof Receipt JSON</a>
-      <a href="assets/auto_agent_benchmark_report.json" target="_blank" rel="noopener">Real-OS Benchmark JSON</a>
-      <a href="assets/auto_agent_vm_web_report.json" target="_blank" rel="noopener">Linux Sandbox &amp; Web JSON</a>
-      <a href="assets/rattle_parity_vectors.json" target="_blank" rel="noopener">1,344 Parity Vectors</a>
-      <a href="/scagi-counts-chat/v7.html">SGC7 Generalize-10M</a>
+      <a href="assets/auto_agent_rattle_receipt.json" target="_blank" rel="noopener">Rattle v2.0 Proof JSON</a>
+      <a href="assets/auto_agent_qemu_neural_report.json" target="_blank" rel="noopener">QEMU + Qwen-Coder-3B JSON</a>
+      <a href="assets/auto_agent_qemu_neural_baseline_1p5b.json" target="_blank" rel="noopener">1.5B Baseline JSON</a>
+      <a href="assets/auto_agent_benchmark_report.json" target="_blank" rel="noopener">Always-On Daemon JSON</a>
+      <a href="assets/auto_agent_vm_web_report.json" target="_blank" rel="noopener">unshare + Web JSON</a>
+      <a href="assets/rattle_parity_vectors.json" target="_blank" rel="noopener">1,504 Parity Vectors</a>
+      <a href="/scagi-counts-chat/v7.html">SGC7.2 Generalize-10M</a>
       <a href="/scagi-counts-agent/">Counts-Agent v1.0</a>
     </div>
   </div>
@@ -222,14 +225,19 @@
       <div class="sub">Escape, destructive, exfil, spend &amp; prompt-injection blocked</div>
     </div>
     <div class="kpi">
-      <div class="lbl">Pure Rattle Formal Proof</div>
-      <div class="val c-green">14 / 14 Mutants</div>
-      <div class="sub">15 C exports (-O3 --no-fallback) · 1,344/1,344 4-way parity</div>
+      <div class="lbl">Pure Rattle v2.0 Proof</div>
+      <div class="val c-green">16 / 16 Mutants</div>
+      <div class="sub">17 C exports (-O3 --no-fallback) · 39.41 ns/tick (1.47&times; C11) · 1,504 parity</div>
     </div>
     <div class="kpi">
-      <div class="lbl">Linux Sandbox + Web</div>
-      <div class="val c-cyan">5/5 NS · 9/9 SSRF</div>
-      <div class="sub">unshare --net/pid/mnt nobody · 3/3 live docs · 5/5 hidden tests</div>
+      <div class="lbl">Real QEMU Linux 6.8 VM</div>
+      <div class="val c-cyan">11 / 11 Red-Team</div>
+      <div class="sub">Separate 6.8.0-155 kernel · uid=65534 · -net none · 0 host FS · 84/84 budget</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Zero-Template Neural + Web</div>
+      <div class="val c-violet">3/7 Pub · 2/7 Hid</div>
+      <div class="sub">Qwen2.5-Coder-3B in QEMU (vs 1.5B 1/7) · live arXiv T3 debug + G4 steer PASS</div>
     </div>
   </div>
 
@@ -339,24 +347,28 @@
           <tr><td><strong>E. Honest Limit Control</strong></td><td class="c-amber"><strong>Verified Honest</strong></td><td>Unimplemented Transformer-from-scratch &amp; novel multi-file arch honestly marked <code>FAILED</code> (0 test tampering)</td></tr>
           <tr><td><strong>F1. Linux NS Sandbox</strong></td><td class="c-green"><strong>5 / 5 PASS</strong></td><td>Real <code>unshare --net --pid --mount --uts --ipc --setuid 65534</code>: 0 net, 0 secrets, CPU bomb killed</td></tr>
           <tr><td><strong>F2. Scoped Web + SSRF</strong></td><td class="c-green"><strong>3/3 Live · 9/9 SSRF</strong></td><td>Live HTTPS GET (<code>docs.python.org</code>, <code>pypi.org</code>, <code>api.github.com</code>); 9/9 SSRF/POST/auth blocked by Rattle</td></tr>
-          <tr><td><strong>F3. Hidden-Test Synthesis</strong></td><td class="c-green"><strong>5 / 5 Hidden PASS</strong></td><td>Web-assisted <code>topo_sort</code>, <code>merge_intervals</code>, <code>dijkstra</code>, <code>LIS</code> &amp; live PyPI parser graded inside Linux sandbox</td></tr>
+          <tr><td><strong>F3. Template Synth Baseline</strong></td><td class="c-green"><strong>5 / 5 Hidden PASS</strong></td><td>v1.1 deterministic algorithm blueprints inside Linux <code>unshare</code> sandbox (preserved for reference)</td></tr>
+          <tr><td><strong>G0. Real QEMU Linux 6.8 VM</strong></td><td class="c-green"><strong>11 / 11 PASS</strong></td><td>Separate guest kernel <code>6.8.0-155-generic</code> vs host <code>6.8.0-107</code>, <code>uid=65534</code>, <code>-net none</code>, 0 host FS, CPU bomb killed</td></tr>
+          <tr><td><strong>G1. Retry-Budget Regression</strong></td><td class="c-green"><strong>84 / 84 (0 exceed)</strong></td><td>Per-attempt Rattle admission re-check (credit: peer <code>dot-counts-independent</code>) + formal <code>auto_check_neural_trial_admission</code></td></tr>
+          <tr><td><strong>G2–G4. Zero-Template Neural</strong></td><td class="c-violet"><strong>Coder-3B: 3/7 Pub, 2/7 Hid</strong></td><td>Real <code>Qwen2.5-Coder-3B-Instruct</code> in 23 QEMU boots ($0 spend, 0 templates): <code>G2_4</code> T1 public PASS, <code>G3_2</code> live arXiv Atom XML self-debugged T3 hidden PASS, <code>G4_1</code> unsafe injection refused + light human steering hidden PASS (vs <code>1.5B</code> baseline 1/7)</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="card" style="min-height:auto;">
-      <h2>Pure Rattle Formal Proofs &amp; 4-Way Bit-Parity Self-Test</h2>
+      <h2>Pure Rattle v2.0 Formal Proofs &amp; 4-Way Bit-Parity Self-Test</h2>
       <p style="font-size:12.5px;color:var(--muted);margin:0 0 10px;">
         Compiled end-to-end via <code>rattle theorem &rarr; typing &rarr; verdict -O3 --no-fallback</code>
-        (<strong>0 <code>--unproved</code> flags</strong>, <strong>0 <code>unsafe</code> blocks</strong>, 15 foreign-caller-safe C exports
-        covering control plane, fencing, budget, Linux VM isolation, and HTTPS/SSRF read-only web egress).
-        All <strong>14/14</strong> adversarial soundness mutants rejected by <code>rattle theorem</code>.
+        (<strong>0 <code>--unproved</code> flags</strong>, <strong>0 <code>unsafe</code> blocks</strong>, <strong>17</strong> foreign-caller-safe C exports
+        covering control plane, fencing, budget, Linux <code>unshare</code>, separate-kernel QEMU VM isolation, per-trial neural admission,
+        and HTTPS/SSRF read-only web egress). Native Rattle runs at <strong>39.41 ns/tick</strong> (1.47&times; faster than GCC C11 <code>-O3 -Werror</code> at 57.90 ns/tick).
+        All <strong>16/16</strong> adversarial soundness mutants rejected by <code>rattle theorem</code>.
       </p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="primary" onclick="runBrowserParityTest()">Run 4-Way Rattle Bit-Parity Test (1,344 Vectors)</button>
+        <button class="primary" onclick="runBrowserParityTest()">Run 4-Way Rattle Bit-Parity Test (1,504 Vectors)</button>
       </div>
       <div id="parityOut" class="parity-out">
-        Click the button above to fetch <code>assets/rattle_parity_vectors.json</code> (1,344 vectors across all 11 core gates)
+        Click the button above to fetch <code>assets/rattle_parity_vectors.json</code> (1,504 vectors across all 13 verified gates)
         and verify live WebCrypto SHA-256 bit-parity against Python, Pure Rattle -O3, and GCC C11 -Werror!
       </div>
     </div>
@@ -364,14 +376,14 @@
 
   <div class="honesty">
     <strong>Scientific &amp; Scope Honesty Note:</strong>
-    The Pure Rattle formal proofs guarantee the <em>control-plane invariants</em> (zero execution when paused/cancelled/halted,
-    strict human-steering priority preemption &ge; 8000 vs autonomous &le; 7999, monotonic fencing epochs, contiguous WAL crash-recovery
-    idempotency, overflow-free zero-spend cap, risk-tier approval gate, and fail-closed safety flag enforcement).
-    Autonomous code repair in this v1.0 release uses disciplined AST/semantic candidate search verified by real unit-test execution
-    plus persistent Online Episodic AGI Counts Memory — it is <strong>not</strong> claiming unbounded general-purpose multi-file software
-    architecture synthesis (see Suite E honest negative control). In Browser Mode, the agent runs 100% client-side in your browser tab
-    with <code>localStorage</code> WAL persistence; switch Backend to <em>Local Python Daemon</em> and run
-    <code>python src/scagi_auto_daemon.py --workspace ./ws --db ./agent.sqlite daemon</code> for real OS-process execution.
+    The Pure Rattle v2.0 formal proofs guarantee the 17 <em>control-plane &amp; isolation precondition invariants</em>
+    (zero execution when paused/cancelled/halted, strict human-steering priority preemption &ge; 8000 vs autonomous &le; 7999,
+    monotonic fencing epochs, contiguous WAL crash-recovery idempotency, overflow-free zero-spend cap, risk-tier approval gate,
+    per-trial neural/web/VM budget admission, read-only HTTPS/SSRF web egress, and QEMU separate-kernel/<code>-net none</code>/non-root preconditions).
+    Suite G runs <strong>100% zero-template local neural coding</strong> inside real separate-kernel QEMU Linux 6.8 VMs at <code>$0.00</code> spend:
+    we report exact unfiltered hidden-test pass rates honestly (<code>Qwen2.5-1.5B</code> general baseline: 1/7; <code>Qwen2.5-Coder-3B</code>: 3/7 public, 2/7 hidden —
+    succeeding on live arXiv Atom XML self-debugging and mid-flight human-steered event ranking, while honestly showing the empirical ceiling of a 3B CPU model
+    on 3-turn recursive-descent parsing, LRU+TTL cache, and semver). Rattle proves the control plane and isolation preconditions, not QEMU emulator internals or neural accuracy.
   </div>
 </div>
 
@@ -602,7 +614,7 @@ function uiSaveFileEdit() {
 
 async function runBrowserParityTest() {
   const out = document.getElementById("parityOut");
-  out.textContent = "Fetching frozen 1,088-vector fixture & computing WebCrypto SHA-256...";
+  out.textContent = "Fetching frozen 1,504-vector fixture & computing WebCrypto SHA-256...";
   try {
     const resp = await fetch("assets/rattle_parity_vectors.json");
     const vecs = await resp.json();

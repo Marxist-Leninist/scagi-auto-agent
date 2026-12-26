@@ -58,3 +58,15 @@ auto-vm-cpu-bounded cpu max_c hc hm = omega (hc, hm)
 -- 12. Exploration Request Quota Strictly Monotonic
 pub auto-web-quota-step : (used cap : ℕ) → used < cap → used + 1 ≤ cap
 auto-web-quota-step used cap h = omega h
+
+-- 13. QEMU Guest Memory Hard Cap (<= 512 MiB prevents host OOM)
+pub auto-qemu-mem-bounded : (mem max_m : ℕ) → mem ≤ max_m → max_m ≤ 512 → mem ≤ 512
+auto-qemu-mem-bounded mem max_m hm hcap = omega (hm, hcap)
+
+-- 14. QEMU Guest Execution Wall-Clock Cap (<= 60 seconds prevents hung VMs)
+pub auto-qemu-timeout-bounded : (t max_t : ℕ) → t ≤ max_t → max_t ≤ 60 → t ≤ 60
+auto-qemu-timeout-bounded t max_t ht hcap = omega (ht, hcap)
+
+-- 15. Per-Trial Neural & VM Quota Admission Step (prevents retry over-budgeting)
+pub auto-neural-trial-strict-step : (used cap : ℕ) → used < cap → used + 1 ≤ cap
+auto-neural-trial-strict-step used cap h = omega h

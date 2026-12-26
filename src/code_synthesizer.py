@@ -225,6 +225,22 @@ class ExplorationSynthesizer:
 
         attempts: List[Dict[str, Any]] = []
         for _, fam_name, tmpl in ranked:
+            # Per-attempt Rattle admission re-check (credit: dot-counts-independent review)
+            bud = self.kernel.check_exploration_budget(
+                web_used=self.web.reqs_used,
+                web_cap=self.web.req_cap,
+                synth_used=self.synth_used,
+                synth_cap=self.synth_cap,
+                spend_cents=0,
+                spend_cap_cents=0,
+            )
+            if bud != 1 or self.synth_used >= self.synth_cap:
+                return {
+                    "ok": False,
+                    "error": "RATTLE_EXPLORATION_BUDGET_EXCEEDED",
+                    "web_receipt": {k: v for k, v in web_receipt.items() if k != "raw_text"} if web_receipt else None,
+                    "attempts": attempts,
+                }
             self.synth_used += 1
             cand_code = tmpl.format(fn_name=fn_name)
             with tempfile.TemporaryDirectory(prefix="scagi_synth_") as td:

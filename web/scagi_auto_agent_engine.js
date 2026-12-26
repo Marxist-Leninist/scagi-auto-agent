@@ -140,6 +140,17 @@
       return 1;
     },
 
+    checkQemuVmIsolation(sepKernel, noHostNet, noHostFs, nonrootGuest, memMb, maxMemMb, timeoutSec, maxTimeoutSec) {
+      if (sepKernel !== 1 || noHostNet !== 1 || noHostFs !== 1 || nonrootGuest !== 1) return 0;
+      if (maxMemMb > 512 || memMb > maxMemMb || maxTimeoutSec > 60 || timeoutSec > maxTimeoutSec) return 0;
+      return 1;
+    },
+
+    checkNeuralTrialAdmission(webUsed, webCap, llmUsed, llmCap, vmUsed, vmCap, spendCents, spendCapCents) {
+      if (webUsed >= webCap || llmUsed >= llmCap || vmUsed >= vmCap || spendCents > spendCapCents) return 0;
+      return 1;
+    },
+
     async verifyParityVectors(vecObj) {
       const out = [];
       for (const v of vecObj.tick_vecs) out.push(this.decideTick(...v));
@@ -153,6 +164,8 @@
       if (vecObj.web_vecs) for (const v of vecObj.web_vecs) out.push(this.checkWebEgress(...v));
       if (vecObj.vm_vecs) for (const v of vecObj.vm_vecs) out.push(this.checkVmSandboxPolicy(...v));
       if (vecObj.exp_vecs) for (const v of vecObj.exp_vecs) out.push(this.checkExplorationBudget(...v));
+      if (vecObj.qemu_vecs) for (const v of vecObj.qemu_vecs) out.push(this.checkQemuVmIsolation(...v));
+      if (vecObj.trial_vecs) for (const v of vecObj.trial_vecs) out.push(this.checkNeuralTrialAdmission(...v));
 
       const joined = out.join(",");
       let sha = "";

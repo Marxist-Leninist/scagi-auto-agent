@@ -180,3 +180,20 @@ uint64_t auto_check_exploration_budget(
     if (web_used >= web_cap || synth_used >= synth_cap || spend_cents > spend_cap_cents) return 0;
     return 1;
 }
+
+uint64_t auto_check_qemu_vm_isolation(
+    uint64_t separate_kernel, uint64_t no_host_net, uint64_t no_host_fs_mount, uint64_t nonroot_guest_uid,
+    uint64_t mem_mb, uint64_t max_mem_mb, uint64_t timeout_sec, uint64_t max_timeout_sec
+) {
+    if (separate_kernel != 1 || no_host_net != 1 || no_host_fs_mount != 1 || nonroot_guest_uid != 1) return 0;
+    if (max_mem_mb > 512 || mem_mb > max_mem_mb || max_timeout_sec > 60 || timeout_sec > max_timeout_sec) return 0;
+    return 1;
+}
+
+uint64_t auto_check_neural_trial_admission(
+    uint64_t web_used, uint64_t web_cap, uint64_t llm_used, uint64_t llm_cap,
+    uint64_t vm_used, uint64_t vm_cap, uint64_t spend_cents, uint64_t spend_cap_cents
+) {
+    if (web_used >= web_cap || llm_used >= llm_cap || vm_used >= vm_cap || spend_cents > spend_cap_cents) return 0;
+    return 1;
+}
