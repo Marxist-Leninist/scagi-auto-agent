@@ -103,6 +103,8 @@ class RattleControlKernel:
         here = Path(__file__).resolve().parent
         candidates.extend([
             here.parent / "rattle" / "libscagi_auto_agent_rattle.so",
+            here.parent / "libscagi_auto_agent_rattle.so",
+            here.parent / "binaries" / "libscagi_auto_agent_rattle.so",
             Path("/var/tmp/agy-scagi-auto-agent-20261225/proof_v20/libscagi_auto_agent_rattle.so"),
             Path("/var/tmp/agy-scagi-auto-agent-20261225/proof_v11/libscagi_auto_agent_rattle.so"),
             Path("/var/tmp/agy-scagi-auto-agent-20261225/proof/libscagi_auto_agent_rattle.so"),
@@ -113,6 +115,19 @@ class RattleControlKernel:
                 if cand.is_file():
                     try:
                         lib = ctypes.CDLL(str(cand))
+                        # Accept a native v2 backend only when all v2 contracts are exported.
+                        # Older libraries must not silently mix native and Python policy checks.
+                        required_exports = (
+                            "auto_check_budget_spend", "auto_decide_tick", "auto_transition_state",
+                            "auto_advance_epoch", "auto_commit_step_fenced", "auto_check_sandbox_safety",
+                            "auto_priority_score", "auto_episodic_confidence_milli", "auto_backoff_ms",
+                            "auto_verify_wal_chain_step", "auto_batch_decide_ticks", "auto_batch_priority_rank",
+                            "auto_check_web_egress", "auto_check_vm_sandbox_policy",
+                            "auto_check_exploration_budget", "auto_check_qemu_vm_isolation",
+                            "auto_check_neural_trial_admission",
+                        )
+                        for export in required_exports:
+                            getattr(lib, export)
                         u64 = ctypes.c_uint64
                         u64p = ctypes.POINTER(u64)
                         lib.auto_check_budget_spend.argtypes = [u64, u64, u64]
@@ -155,7 +170,7 @@ class RattleControlKernel:
                         self.backend = "native_rattle_o3_no_fallback"
                         self.so_path = str(cand)
                         break
-                    except OSError:
+                    except (OSError, AttributeError):
                         pass
 
     def check_budget_spend(self, spend_cents: int, action_cost_cents: int, spend_cap_cents: int) -> int:

@@ -59,3 +59,15 @@ python3 benchmarks/bench_qemu_neural_agent.py http://127.0.0.1:18891
 
 - Pure Rattle v2.0 formally proves the 17 **control-plane, fencing, budget, web-egress, and VM isolation precondition contracts** — not QEMU TCG emulator internals, the Linux 6.8 guest kernel, remote web servers, or neural code generation accuracy.
 - On our 7-task zero-template Suite G inside real QEMU Linux 6.8 VMs (`$0.00` CPU-only), `Qwen2.5-Coder-3B-Instruct` achieves `3/7` public and `2/7` strict hidden pass (genuinely self-debugging live arXiv Atom XML namespaces on Turn 3 and obeying light mid-flight human steering on Turn 2), while honestly failing 3-turn no-eval recursive-descent parsing (`G2_1`), `LRUTTLCache` (`G2_2`), semver (`G2_3`), and regex PyPI dependency extraction (`G3_1`) — exact generated code and raw QEMU tracebacks are published unmodified in `benchmarks/auto_agent_qemu_neural_report.json`.
+
+## Release file verification
+
+The 26 December 2026 packaging repair synchronises the dashboard receipt and test vectors with v2 and gives each repository a manifest for its own paths. The native loader accepts a v2 backend only when all 17 contract exports exist; it searches the package rattle directory, root and binaries directory. The existing Python backend remains explicitly labelled when native code is unavailable.
+
+Verify a clean checkout with `python3 tools/verify_release.py --layout github`. For native and JavaScript replay, download the v2 library from the Hugging Face artifact repository and run:
+
+~~~bash
+python3 tools/verify_release.py --layout github --native-so /path/to/libscagi_auto_agent_rattle.so --javascript web/scagi_auto_agent_engine.js
+~~~
+
+Set SCAGI_AUTO_RATTLE_SO to that verified library for a daemon started from another directory. Node.js is needed only for JavaScript replay. These commands check package consistency and replay 1,504 deterministic control-plane cases. They do not rerun the theorem checker or the neural coding benchmark.
