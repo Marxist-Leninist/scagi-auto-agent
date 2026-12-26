@@ -498,6 +498,69 @@ pub extern "C" fn auto_check_exploration_budget(
     }
 }
 
+#[total]
+#[unsafe(no_mangle)]
+pub extern "C" fn auto_check_qemu_vm_isolation(
+    separate_kernel: u64,
+    no_host_net: u64,
+    no_host_fs_mount: u64,
+    nonroot_guest_uid: u64,
+    mem_mb: u64,
+    max_mem_mb: u64,
+    timeout_sec: u64,
+    max_timeout_sec: u64
+) -> u64
+    ensures deny_no_sep_kernel { separate_kernel ≡ 0 → result ≡ 0 }
+    ensures deny_host_net { no_host_net ≡ 0 → result ≡ 0 }
+    ensures deny_host_fs { no_host_fs_mount ≡ 0 → result ≡ 0 }
+    ensures deny_root_guest { nonroot_guest_uid ≡ 0 → result ≡ 0 }
+    ensures deny_mem_over { max_mem_mb < mem_mb → result ≡ 0 }
+    ensures deny_timeout_over { max_timeout_sec < timeout_sec → result ≡ 0 }
+    ensures allow_clean_qemu {
+        separate_kernel ≡ 1 × no_host_net ≡ 1 × no_host_fs_mount ≡ 1 × nonroot_guest_uid ≡ 1
+        × mem_mb ≤ max_mem_mb × max_mem_mb ≤ 512
+        × timeout_sec ≤ max_timeout_sec × max_timeout_sec ≤ 60 → result ≡ 1
+    }
+    ensures boolean_out { result ≤ 1 }
+{
+    if separate_kernel != 1 || no_host_net != 1 || no_host_fs_mount != 1 || nonroot_guest_uid != 1 {
+        0
+    } else if max_mem_mb > 512 || mem_mb > max_mem_mb || max_timeout_sec > 60 || timeout_sec > max_timeout_sec {
+        0
+    } else {
+        1
+    }
+}
+
+#[total]
+#[unsafe(no_mangle)]
+pub extern "C" fn auto_check_neural_trial_admission(
+    web_used: u64,
+    web_cap: u64,
+    llm_used: u64,
+    llm_cap: u64,
+    vm_used: u64,
+    vm_cap: u64,
+    spend_cents: u64,
+    spend_cap_cents: u64
+) -> u64
+    ensures deny_web_over { web_cap ≤ web_used → result ≡ 0 }
+    ensures deny_llm_over { llm_cap ≤ llm_used → result ≡ 0 }
+    ensures deny_vm_over { vm_cap ≤ vm_used → result ≡ 0 }
+    ensures deny_spend_over { spend_cap_cents < spend_cents → result ≡ 0 }
+    ensures allow_trial {
+        web_used < web_cap × llm_used < llm_cap × vm_used < vm_cap
+        × spend_cents ≤ spend_cap_cents → result ≡ 1
+    }
+    ensures boolean_out { result ≤ 1 }
+{
+    if web_used >= web_cap || llm_used >= llm_cap || vm_used >= vm_cap || spend_cents > spend_cap_cents {
+        0
+    } else {
+        1
+    }
+}
+
 pub fn main() -> u8 {
     let a_pause = auto_decide_tick(1, 1, 1, 1, 0, 1, 0, 0, 0, 0, 0, 100);
     let a_steer = auto_decide_tick(0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 100);
